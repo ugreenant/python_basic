@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3차시 수의 표현과 자료형</title>
+<meta name="claude:search" content="파이썬 기초 3차시 '수의 표현과 자료형' 수업용 슬라이드 덱입니다. 2의 보수로 음수를 나타내는 방법, 오버플로, 2진 소수와 부동소수점(0.1+0.2 오차), float32와 인공지능의 연결, 파이썬 int·float·bool을 다룹니다. 부호 비트 토글, 단계별 보기, 손으로 채우기, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.div{font:600 18px/1.4 "JetBrains Mono",monospace}
+.div b{color:var(--org)}
+.ieee{display:grid;grid-template-columns:1fr 8fr 23fr;gap:3px;margin:8px 0 4px;font:600 13px "JetBrains Mono",monospace;color:#fff;text-align:center}
+.ieee.d{grid-template-columns:1fr 11fr 52fr}
+.ieee span{padding:8px 2px;border-radius:6px;overflow:hidden;white-space:nowrap}
+.ieee span:nth-child(1){background:var(--org)}.ieee span:nth-child(2){background:var(--grn)}.ieee span:nth-child(3){background:var(--pur)}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.sm div{background:var(--card);border-radius:14px;padding:12px 16px}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="03">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 1단원 컴퓨터와 데이터 표현</div>
+   <h1>3차시<br>수의 표현과 자료형</h1>
+   <p class="sub">음수와 소수는 어떻게 0과 1이 될까? 그리고 0.1 + 0.2는 왜 0.3이 아닐까?</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 9문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="파이썬에서 실수 덧셈 오차가 생기는 모습">
+   <div><div class="lab">파이썬 셸</div><div class="term">&gt;&gt;&gt; 0.1 + 0.2</div></div>
+   <div class="arrow">↓ 결과는?</div>
+   <div><div class="lab">출력</div><div class="term">0.30000000000000004</div></div>
+   <div class="arrow">↓ 그래서</div>
+   <div><div class="lab">비교 결과</div><div class="term">&gt;&gt;&gt; 0.1 + 0.2 == 0.3
+False</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>2의 보수로 음수를 나타내고, 8비트 값의 부호를 읽을 수 있다.</li>
+     <li>오버플로가 무엇이고 파이썬 <code>int</code>에서는 왜 생기지 않는지 설명할 수 있다.</li>
+     <li>실수 계산에 오차가 생기는 이유를 2진 소수로 설명할 수 있다.</li>
+     <li>실수를 안전하게 비교하고 출력할 수 있다.</li>
+     <li><code>int</code> · <code>float</code> · <code>bool</code>을 구분하고 <code>type()</code>으로 확인할 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:90%">30분 · 2의 보수·부동소수점·자료형</i></div>
+     <div><span>손계산</span><i style="width:33%;background:var(--grn)">10분 · 보수·예측</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>2차시와 연결</strong>8비트로 0~255를 나타냈죠. 오늘은 같은 8비트로 음수까지 나타내는 방법부터 시작해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 부호 비트의 문제 -->
+<section class="slide" aria-label="음수를 나타내는 첫 번째 생각">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>정수와 음수</div>
+  <h2>음수는 어떻게? 첫 번째 생각: 맨 앞 비트를 부호로</h2>
+  <div class="grid2">
+   <div>
+<pre class="code"> <span class="n">0</span>0000101  =  +5
+ <span class="n">1</span>0000101  =  -5   <span class="c">← 맨 앞 1은 '음수' 표시</span>
+
+ <span class="n">0</span>0000000  =  +0
+ <span class="n">1</span>0000000  =  -0   <span class="c">← 0이 두 개?</span></pre>
+<pre class="code">   00000101   (+5)
+ + 10000101   (-5)
+ ----------
+   10001010   = -10 ?  <span class="c">← 0이 나와야 하는데!</span></pre>
+   </div>
+   <div>
+    <div class="call warn"><strong>부호-크기 방식의 두 가지 문제</strong>① 0이 +0과 -0 두 개가 생겨요. ② 보통 덧셈 회로로 더하면 답이 틀려요. 그래서 뺄셈 회로를 따로 만들어야 해요.</div>
+    <div class="call"><strong>그래서 컴퓨터는</strong>'더해서 0이 되는 수'를 음수로 쓰기로 했어요. 그게 <strong>2의 보수</strong>예요. 덧셈 회로 하나로 뺄셈까지 할 수 있어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 2의 보수 stepper -->
+<section class="slide" aria-label="2의 보수 만들기">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>정수와 음수</div>
+  <h2>2의 보수: 뒤집고 1 더하기</h2>
+  <div class="grid2">
+   <div class="stepper">
+    <h3>8비트로 -5 만들기</h3>
+    <div class="stage">
+     <div class="step div">+5 &nbsp;= 0000 0101</div>
+     <div class="step div">뒤집기 = 1111 1010 &nbsp;<small class="muted">(0↔1)</small></div>
+     <div class="step div">+1 &nbsp;&nbsp;&nbsp;= <b>1111 1011</b> = -5</div>
+     <div class="step div">검산: 0000 0101 + 1111 1011<br>= <b>1</b> 0000 0000 → 9번째 비트는 버림 → 0 ✓</div>
+    </div>
+   </div>
+   <div>
+    <div class="call"><strong>읽는 방법</strong>맨 앞 비트가 1이면 음수예요. 크기를 알고 싶으면 똑같이 '뒤집고 1 더하기'를 하면 돼요. <code class="mono">1111 1011</code> → <code class="mono">0000 0101</code> → 5, 그래서 -5.</div>
+    <div class="call tip"><strong>다른 방법: 맨 앞 자리값을 음수로</strong>8비트에서 맨 앞 자리값을 128이 아니라 <strong>-128</strong>로 보면 돼요. <code class="mono">1111 1011</code> = -128 + 64 + 32 + 16 + 8 + 2 + 1 = -5</div>
+    <div class="call"><strong>8비트 범위</strong>부호 없이 0 ~ 255, 2의 보수로 <strong>-128 ~ 127</strong>. 둘 다 256가지예요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 부호 비트 토글 -->
+<section class="slide" aria-label="2의 보수 비트 토글">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>정수와 음수</div>
+  <h2>같은 8비트, 두 가지로 읽기</h2>
+  <p>맨 앞 칸의 자리값은 <strong>-128</strong>이에요. 칸을 눌러 바꾸거나 아래에 -128 ~ 127 사이의 수를 넣어 보세요.</p>
+  <div id="bits1"></div>
+  <div class="call tip"><strong>해 보기</strong>① -1을 만들어 보세요. 어떤 모양인가요? ② 127에서 맨 오른쪽 비트에 1을 더하면(= 128을 넣으면) 무엇이 될까요? ③ -128의 2의 보수를 구하면?</div>
+ </div>
+</section>
+
+<!-- 6 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 2의 보수">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>8비트 2의 보수</div>
+  <h2>8비트 2의 보수 표를 완성하세요</h2>
+  <p class="muted">2진수는 8자리를 모두 쓰세요. 띄어쓰기는 없이 써도 돼요.</p>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>10진수</th><th>8비트 2진수</th></tr></thead>
+     <tbody>
+      <tr><td class="mono">-1</td><td><input class="fill w9" data-a="11111111|1111 1111" aria-label="-1"></td></tr>
+      <tr><td class="mono">127</td><td><input class="fill w9" data-a="01111111|0111 1111" aria-label="127"></td></tr>
+      <tr><td class="mono">-128</td><td><input class="fill w9" data-a="10000000|1000 0000" aria-label="-128"></td></tr>
+      <tr><td class="mono">-12</td><td><input class="fill w9" data-a="11110100|1111 0100" aria-label="-12"></td></tr>
+      <tr><td><input class="fill" data-a="-2" aria-label="11111110"></td><td class="mono">1111 1110</td></tr>
+      <tr><td><input class="fill" data-a="-127" aria-label="10000001"></td><td class="mono">1000 0001</td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>생각해 보기</strong>8비트에서 가장 큰 양수는 127, 가장 작은 음수는 -128이에요. 왜 음수 쪽이 하나 더 많을까요?</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p>256가지 중 하나를 0이 쓰기 때문이에요. 0은 맨 앞이 0이라 '양수 쪽'에 들어가서, 양수는 1~127(127개), 음수는 -1~-128(128개)이 돼요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 오버플로 -->
+<section class="slide" aria-label="오버플로">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>정수와 음수</div>
+  <h2>오버플로: 칸이 모자라면 생기는 일</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">  0111 1111   (127)
++ 0000 0001   (  1)
+-----------
+  1000 0000   = <span class="n">-128</span> !</pre>
+    <div class="call warn"><strong>오버플로(overflow)</strong>8비트 칸에 128을 넣을 수 없어 부호 비트까지 넘쳐 버렸어요. C, Java 같은 언어나 NumPy 배열에서는 실제로 이런 일이 생겨요.</div>
+   </div>
+   <div>
+<pre class="code"><span class="c"># 파이썬 int는 필요한 만큼 칸을 늘린다</span>
+print(<span class="n">2</span> ** <span class="n">64</span>)
+<span class="c"># 18446744073709551616</span>
+print(<span class="n">2</span> ** <span class="n">100</span>)
+<span class="c"># 1267650600228229401496703205376</span></pre>
+    <div class="call tip"><strong>파이썬의 장점</strong>파이썬 <code>int</code>는 크기 제한이 없어요. 백준의 '아주 큰 수' 문제(10757 큰 수 A+B)를 다른 언어보다 쉽게 풀 수 있어요.</div>
+    <div class="call"><strong>AI와 연결</strong>NumPy와 PyTorch는 빠르게 계산하려고 <code>int8</code>, <code>int32</code>처럼 크기가 정해진 자료형을 써요. 그래서 오버플로를 다시 조심해야 해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 2진 소수 stepper -->
+<section class="slide" aria-label="2진 소수">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>실수</div>
+  <h2>소수는 어떻게? 2진 소수는 ×2를 반복한다</h2>
+  <div class="grid2">
+   <div>
+    <h3>0.625 → 정확히 끝남</h3>
+<pre class="code">0.625 × 2 = 1.25  → <span class="n">1</span>
+0.25  × 2 = 0.5   → <span class="n">0</span>
+0.5   × 2 = 1.0   → <span class="n">1</span>  끝!
+<span class="c"># 0.101(2) = 1/2 + 1/8</span></pre>
+    <p class="small muted">소수점 아래 자리값은 1/2, 1/4, 1/8 … 이에요. 정수 부분을 위에서 아래로 읽어요.</p>
+   </div>
+   <div class="stepper">
+    <h3>0.1 → 끝나지 않음</h3>
+    <div class="stage">
+     <div class="step div">0.1 × 2 = 0.2 → <b>0</b></div>
+     <div class="step div">0.2 × 2 = 0.4 → <b>0</b></div>
+     <div class="step div">0.4 × 2 = 0.8 → <b>0</b></div>
+     <div class="step div">0.8 × 2 = 1.6 → <b>1</b></div>
+     <div class="step div">0.6 × 2 = 1.2 → <b>1</b></div>
+     <div class="step div">0.2 × 2 = 0.4 → <b>0</b> &nbsp;← 처음으로 돌아옴!</div>
+     <div class="step div">0.0<b>0011 0011 0011</b>…(2) 무한 반복</div>
+    </div>
+   </div>
+  </div>
+  <div class="call warn"><strong>오차의 정체</strong>10진수의 1/3 = 0.333…처럼, 0.1은 2진수로 끝나지 않아요. 컴퓨터는 정해진 칸에서 잘라 저장하니까 <strong>아주 조금 다른 값</strong>이 들어가요.</div>
+ </div>
+</section>
+
+<!-- 9 부동소수점 -->
+<section class="slide" aria-label="부동소수점">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>실수</div>
+  <h2>부동소수점: 과학 표기법을 2진수로</h2>
+  <div class="grid2">
+   <div>
+    <p>10진수 과학 표기법 <code>-1.5 × 10<sup>3</sup></code>처럼, 실수를 <strong>부호 · 지수 · 가수</strong> 세 부분으로 나눠 저장해요.</p>
+    <h3>float32 (32비트, AI에서 주로 사용)</h3>
+    <div class="ieee"><span>부호</span><span>지수 8</span><span>가수 23비트</span></div>
+    <h3 style="margin-top:14px">float64 (64비트, 파이썬 float)</h3>
+    <div class="ieee d"><span>±</span><span>지수 11</span><span>가수 52비트</span></div>
+    <p class="small muted">소수점 위치가 지수에 따라 떠다닌다(float)고 해서 부동(浮動)소수점이에요.</p>
+   </div>
+   <div>
+    <div class="sm">
+     <div><h3>float64</h3>유효숫자 약 15~16자리<br>최대 약 1.8 × 10<sup>308</sup></div>
+     <div><h3>float32</h3>유효숫자 약 7자리<br>메모리는 절반</div>
+    </div>
+    <div class="call tip"><strong>AI와 연결</strong>신경망의 가중치는 수십억 개라 대부분 float32로, 큰 모델은 float16이나 bfloat16으로 저장해요. 정밀도를 조금 버리고 메모리와 속도를 얻는 거예요.</div>
+    <div class="call"><strong>파이썬에서 쓰는 법</strong><code>1.5e3</code>은 1500.0, <code>2e-3</code>은 0.002예요. e 뒤가 10의 지수예요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 실수 비교와 출력 -->
+<section class="slide" aria-label="실수를 안전하게 다루기">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>실수</div>
+  <h2>실수를 안전하게 비교하고 출력하기</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">a = <span class="n">0.1</span> + <span class="n">0.2</span>
+a == <span class="n">0.3</span>                 <span class="c"># False  ✗</span>
+abs(a - <span class="n">0.3</span>) &lt; <span class="n">1e-9</span>      <span class="c"># True   ✓ 차이가 아주 작으면 같다</span>
+
+<span class="k">import</span> math
+math.isclose(a, <span class="n">0.3</span>)       <span class="c"># True   ✓</span>
+
+round(a, <span class="n">2</span>)               <span class="c"># 0.3</span>
+print(<span class="s">f"{a:.2f}"</span>)          <span class="c"># 0.30</span></pre>
+   </div>
+   <div>
+    <div class="call warn"><strong>실수는 ==로 비교하지 않는다</strong>두 값의 차이가 충분히 작은지(<code>abs(a - b) &lt; 1e-9</code>)로 비교해요.</div>
+    <div class="call tip"><strong>백준의 '오차 허용'</strong>1008번처럼 '절대/상대 오차 10<sup>-9</sup> 이하'라고 적힌 문제는 채점기가 이 방법으로 비교해 줘요. 그래서 <code>print(a / b)</code> 그대로 내도 돼요.</div>
+    <div class="call"><strong>돈 계산은 정수로</strong>원 단위처럼 정확해야 하는 값은 실수 대신 정수로 계산하세요. 0.1원이 쌓이면 오차도 쌓여요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 자료형 -->
+<section class="slide" aria-label="int, float, bool">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>자료형</div>
+  <h2>파이썬의 수 자료형: <code>int</code> · <code>float</code> · <code>bool</code></h2>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>자료형</th><th>예</th><th>저장 방식</th></tr></thead>
+     <tbody>
+      <tr><td><code>int</code></td><td class="mono">7, -5, 0b101, 2**100</td><td>2진 정수 · 크기 무제한</td></tr>
+      <tr><td><code>float</code></td><td class="mono">3.14, 7.0, 1e-3</td><td>float64 부동소수점</td></tr>
+      <tr><td><code>bool</code></td><td class="mono">True, False</td><td>사실은 1과 0</td></tr>
+     </tbody>
+    </table>
+<pre class="code">type(<span class="n">7</span>)      <span class="c"># &lt;class 'int'&gt;</span>
+type(<span class="n">7.0</span>)    <span class="c"># &lt;class 'float'&gt;</span>
+type(<span class="n">7</span> &gt; <span class="n">3</span>)  <span class="c"># &lt;class 'bool'&gt;</span></pre>
+   </div>
+   <div>
+<pre class="code"><span class="n">7</span> / <span class="n">2</span>          <span class="c"># 3.5    나누기는 항상 float</span>
+<span class="n">8</span> / <span class="n">2</span>          <span class="c"># 4.0    나누어떨어져도 float</span>
+<span class="n">7</span> // <span class="n">2</span>         <span class="c"># 3      몫은 int</span>
+<span class="n">3</span> + <span class="n">1.0</span>        <span class="c"># 4.0    int와 float를 섞으면 float</span>
+<span class="k">True</span> + <span class="k">True</span>    <span class="c"># 2      bool은 1과 0처럼 계산</span>
+bool(<span class="n">0</span>), bool(<span class="n">5</span>) <span class="c"># False, True  0만 False</span></pre>
+    <div class="call tip"><strong>bool은 7차시 조건문의 재료</strong>비교 연산 <code>&gt;</code> <code>==</code>의 결과가 bool이에요. <code>if</code>는 이 값을 보고 갈림길을 골라요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 결과와 자료형 예측">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>결과와 자료형</div>
+  <h2>계산 결과와 자료형을 예측하세요</h2>
+  <p class="muted">자료형은 int, float, bool 중 하나로 쓰세요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th><th>자료형</th></tr></thead>
+    <tbody>
+     <tr><td><code>9 / 3</code></td><td><input class="fill" data-a="3.0" aria-label="1번 결과"></td><td><input class="fill" data-a="float" aria-label="1번 자료형"></td></tr>
+     <tr><td><code>9 // 2</code></td><td><input class="fill" data-a="4" aria-label="2번 결과"></td><td><input class="fill" data-a="int" aria-label="2번 자료형"></td></tr>
+     <tr><td><code>2 ** 10</code></td><td><input class="fill" data-a="1024" aria-label="3번 결과"></td><td><input class="fill" data-a="int" aria-label="3번 자료형"></td></tr>
+     <tr><td><code>1e2</code></td><td><input class="fill" data-a="100.0" aria-label="4번 결과"></td><td><input class="fill" data-a="float" aria-label="4번 자료형"></td></tr>
+     <tr><td><code>True + 1</code></td><td><input class="fill" data-a="2" aria-label="5번 결과"></td><td><input class="fill" data-a="int" aria-label="5번 자료형"></td></tr>
+     <tr><td><code>0.1 + 0.2 == 0.3</code></td><td><input class="fill" data-a="false" aria-label="6번 결과"></td><td><input class="fill" data-a="bool" aria-label="6번 자료형"></td></tr>
+     <tr><td><code>int(-3.7)</code></td><td><input class="fill" data-a="-3" aria-label="7번 결과"></td><td><input class="fill" data-a="int" aria-label="7번 자료형"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 13 예시 프로그래밍 -->
+<section class="slide" aria-label="예시 프로그래밍: 수의 한계 실험">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>실수 오차와 큰 정수를 직접 확인하기</h2>
+  <div id="run1"></div>
+  <div class="call"><strong>짝과 함께 30초</strong><code>0.5 + 0.25 == 0.75</code>는 True일까요, False일까요? 2진 소수로 끝나는 수인지 생각해 보세요.</div>
+ </div>
+</section>
+
+<!-- 14 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 같은 값일까">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>O/X</div>
+  <h2>파이썬에서 True가 나오는 식을 골라 보세요</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>True가 나오면 한 번 눌러 O, False가 나오면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>힌트</strong>2진 소수로 정확히 끝나는 수(0.5, 0.25, 0.75 …)끼리는 오차가 생기지 않아요. <code>bool</code>은 1과 0으로 계산돼요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p><code>0.1 * 3 == 0.3</code>은 False, <code>0.5 + 0.25 == 0.75</code>는 True예요. <code>7 / 7 == 1</code>은 1.0과 1을 비교해서 True예요. 정수와 실수도 값이 같으면 같다고 봐요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">입력은 1차시의 '미리 쓰는 입력 주문'을 쓰세요. <code>a, b = map(int, input().split())</code></p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 16 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>2의 보수</h3>뒤집고 1 더하기<br>8비트: -128 ~ 127</div>
+   <div><h3>오버플로</h3>칸이 모자라 넘침<br>파이썬 <code>int</code>는 무제한</div>
+   <div><h3>실수</h3>0.1은 2진수로 무한소수<br><code>abs(a-b) &lt; 1e-9</code>로 비교</div>
+   <div><h3>자료형</h3><code>/</code> → float, <code>//</code> → int<br>bool은 1과 0</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 4차시 문자의 표현</strong>수는 이제 0과 1로 쓸 수 있어요. 그럼 'A'나 '가', 이모지는? 문자에 번호를 붙이는 ASCII와 유니코드를 배워요.</div>
+  <div class="call tip"><strong>과제</strong>파이썬 셸에서 <code>0.1 + 0.7</code>, <code>1.1 * 3</code>을 계산해 보고 오차가 나는지 기록하기. 백준 '응용' 2문제 이상 맞히기.</div>
+ </div>
+</section>
+
+<!-- 17 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 5장: 2의 보수 비트 토글 */
+PY.bits('#bits1', { n: 8, signed: true, value: 251 });
+
+/* 13장: 실수 오차와 큰 정수 실행 따라가기 */
+PY.runner('#run1', {
+  code: ['a = 0.1 + 0.2','print(a)','print(a == 0.3)','print(abs(a - 0.3) < 1e-9)','print(f"{a:.2f}")','big = 2 ** 64','print(big)','print(type(a), type(big))'],
+  steps: [
+   [0,'a = 0.30000000000000004 (float)',null],
+   [1,null,'0.30000000000000004'],
+   [2,null,'False'],
+   [3,null,'True'],
+   [4,null,'0.30'],
+   [5,'a   = 0.30000000000000004 (float)\nbig = 18446744073709551616 (int)',null],
+   [6,null,'18446744073709551616'],
+   [7,null,"<class 'float'> <class 'int'>"]
+  ]
+});
+
+/* 14장: True면 O (1), False면 X (0) */
+PY.chips('#chips', [['0.1 * 3 == 0.3',0],['0.5 + 0.25 == 0.75',1],['7 / 7 == 1',1],['True + True == 2',1],['type(4 / 2) == int',0],['2 ** 70 > 10 ** 21',1],['int(9.99) == 10',0],['bool("0")',1]]);
+
+/* 15장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[1008,'A/B','실수 나눗셈 · 오차 허용 읽기'],[10757,'큰 수 A+B','파이썬 int는 크기 제한 없음'],[11382,'꼬마 정민','세 수 입력 · 아주 큰 정수'],[2475,'검증수','제곱의 합을 10으로 나눈 나머지 %']]],
+ ['응용','var(--org)',[[25314,'코딩은 체육과목 입니다','4바이트마다 long · 자료형 크기 이야기'],[2420,'사파리월드','음수 포함 · 차이의 절댓값 abs()'],[15964,'이상한 기호','(A+B)×(A-B) · 큰 수 곱셈']]],
+ ['도전','var(--pur)',[[3053,'택시 기하학','원주율 math.pi · 실수 출력 오차'],[1001,'A-B','음수 결과도 그대로 출력']]]
+]);
+
+/* 17장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

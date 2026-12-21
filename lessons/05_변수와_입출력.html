@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차시 변수와 입출력</title>
+<meta name="claude:search" content="파이썬 기초 5차시 '변수와 입출력' 수업용 슬라이드 덱입니다. 개념 설명, 예시 코드 실행 따라가기, 손으로 채우는 추적표와 빈칸 코드, 백준 온라인 저지 연습 문제 링크, 로그인 후 제출하는 확인 문제가 차례로 이어집니다. 좌우 화살표나 스와이프로 한 장씩 넘기는 수업 교안 형식입니다.">
+<link rel="stylesheet" href="../assets/common.css">
+</head>
+<body class="lesson" data-root="../" data-lesson="05">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 2단원 변수·입출력·연산</div>
+   <h1>5차시<br>변수와 입출력</h1>
+   <p class="sub">값에 이름을 붙이고, 키보드로 받고, 원하는 모양으로 내보내기</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 4개</span><span class="badge">백준 12문제</span></div>
+   <p style="color:var(--mute);font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="입력이 변수를 거쳐 출력되는 흐름">
+   <div><div class="lab">입력 (키보드)</div><div class="term">7 3</div></div>
+   <div class="arrow">↓ a, b = map(int, input().split())</div>
+   <div><div class="lab">변수 (메모리)</div><div class="vars"><div class="var"><small>a · int</small><span>7</span></div><div class="var"><small>b · int</small><span>3</span></div></div></div>
+   <div class="arrow">↓ print(a + b)</div>
+   <div><div class="lab">출력 (화면)</div><div class="term">10</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>변수에 값을 넣고 바꾸는 과정을 표로 추적할 수 있다.</li>
+     <li><code>int</code> · <code>float</code> · <code>str</code> 사이를 형변환할 수 있다.</li>
+     <li><code>input().split()</code>과 <code>map</code>으로 한 줄에 여러 값을 받을 수 있다.</li>
+     <li><code>sep</code> · <code>end</code> · f-string으로 출력 모양을 맞출 수 있다.</li>
+     <li>백준 입출력 문제를 제출 형식에 맞게 풀 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · 변수·형변환·입력·출력</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 따라가기·빈칸</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분 · 문제 풀이</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>2~4차시에 배운 정수·실수·문자 표현이 오늘 '자료형'으로 다시 나와요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 변수란 -->
+<section class="slide" aria-label="변수란">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>변수</div>
+  <h2>변수: 메모리에 있는 값에 붙인 이름표</h2>
+  <p>프로그램이 다루는 값은 모두 메모리에 저장돼요. 메모리 위치를 숫자 주소로 기억하기는 어려우니, 사람이 읽기 좋은 <strong>이름</strong>을 붙여 쓰는 것이 변수예요.</p>
+  <div class="grid2">
+   <div>
+<pre class="code">score = 95
+name = "세종"
+pi = 3.14
+passed = True</pre>
+    <div class="call"><strong>정확히 말하면</strong>파이썬 변수는 값이 든 상자라기보다 값을 가리키는 <em>이름표</em>예요. 이름표를 다른 값에 다시 붙이면 변수 값이 바뀐 거예요.</div>
+   </div>
+   <div class="mem">
+    <div class="cell"><span class="nm">score</span><div class="v">95</div><div class="t">int</div></div>
+    <div class="cell"><span class="nm">name</span><div class="v">"세종"</div><div class="t">str</div></div>
+    <div class="cell"><span class="nm">pi</span><div class="v">3.14</div><div class="t">float</div></div>
+    <div class="cell"><span class="nm">passed</span><div class="v">True</div><div class="t">bool</div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 대입 -->
+<section class="slide" aria-label="대입 연산자">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>변수</div>
+  <h2><code>=</code>는 '같다'가 아니라 '넣는다'</h2>
+  <div class="grid2">
+   <div>
+    <p>수학에서 <code>x = x + 1</code>은 참이 될 수 없지만, 프로그래밍에서는 아주 자주 쓰는 문장이에요.</p>
+    <ol>
+     <li><strong>오른쪽</strong>을 먼저 계산해요. (<code>x + 1</code>)</li>
+     <li>그 결과를 <strong>왼쪽</strong> 이름에 붙여요.</li>
+    </ol>
+<pre class="code">x = 10
+x = x + 1     # 오른쪽 10 + 1 = 11 → x
+x += 5        # x = x + 5 의 줄임말
+print(x)      # 16</pre>
+   </div>
+   <div>
+    <div class="call warn"><strong>헷갈리기 쉬운 것</strong>같은지 비교할 때는 <code>==</code>를 써요. <code>x == 16</code>은 <code>True</code>나 <code>False</code>를 돌려줘요.</div>
+    <div class="call tip"><strong>여러 변수에 한 번에</strong><code>a, b = 3, 5</code>처럼 쉼표로 나누어 한 줄에 넣을 수 있어요. 오늘 배울 입력 받기가 이 문법을 써요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 손으로 추적표 -->
+<section class="slide" aria-label="손으로 채우기: 대입 추적표" id="s-trace">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>변수 추적표</div>
+  <h2>한 줄씩 실행하며 a, b 값을 채워 보세요</h2>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>줄</th><th>코드</th><th>a</th><th>b</th></tr></thead>
+     <tbody>
+      <tr><td>1</td><td><code>a = 3</code></td><td class="mono">3</td><td class="mono">-</td></tr>
+      <tr><td>2</td><td><code>b = 5</code></td><td class="mono">3</td><td class="mono">5</td></tr>
+      <tr><td>3</td><td><code>a = a + b</code></td><td><input class="fill" data-a="8" aria-label="3번째 줄 a"></td><td><input class="fill" data-a="5" aria-label="3번째 줄 b"></td></tr>
+      <tr><td>4</td><td><code>b = a - b</code></td><td><input class="fill" data-a="8" aria-label="4번째 줄 a"></td><td><input class="fill" data-a="3" aria-label="4번째 줄 b"></td></tr>
+      <tr><td>5</td><td><code>a = a - b</code></td><td><input class="fill" data-a="5" aria-label="5번째 줄 a"></td><td><input class="fill" data-a="3" aria-label="5번째 줄 b"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>생각해 보기</strong>마지막 줄까지 실행하면 처음과 비교해 a와 b가 어떻게 되었나요?</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p>두 값이 <strong>서로 바뀌었어요(swap)</strong>. 파이썬에서는 한 줄로 쓸 수 있어요.</p>
+<pre class="code">a, b = b, a</pre>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 이름 규칙 -->
+<section class="slide" aria-label="변수 이름 규칙" id="s-names">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>변수</div>
+  <h2>변수 이름 짓는 규칙</h2>
+  <div class="grid2">
+   <div class="box">
+    <ul>
+     <li>영문자, 숫자, 밑줄(<code>_</code>)만 쓰고 <strong>숫자로 시작하면 안 돼요</strong>.</li>
+     <li>대소문자를 구분해요. <code>Age</code>와 <code>age</code>는 다른 변수예요.</li>
+     <li><code>if</code>, <code>for</code>, <code>class</code> 같은 <strong>예약어</strong>는 쓸 수 없어요.</li>
+     <li>공백이나 <code>-</code>는 쓸 수 없어요. 단어는 <code>my_age</code>처럼 밑줄로 이어요.</li>
+    </ul>
+    <div class="call tip"><strong>좋은 이름</strong>한글 이름도 동작하지만, 협업과 온라인 저지를 생각해 영어 소문자와 밑줄을 권장해요.</div>
+   </div>
+   <div>
+    <p><strong>한 번 누르면 O(쓸 수 있음), 두 번 누르면 X</strong>예요. 다 고른 뒤 채점하세요.</p>
+    <div id="chips"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 자료형 -->
+<section class="slide" aria-label="자료형 다시 보기">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>자료형과 형변환</div>
+  <h2>자료형 다시 보기: 같은 '7'도 종류가 다르다</h2>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>자료형</th><th>예</th><th>3~4차시 연결</th></tr></thead>
+     <tbody>
+      <tr><td><code>int</code> 정수</td><td class="mono">7, -12, 0b111</td><td>2진수로 저장, 크기 제한 없음</td></tr>
+      <tr><td><code>float</code> 실수</td><td class="mono">7.0, 3.14</td><td>부동소수점, 작은 오차 생김</td></tr>
+      <tr><td><code>str</code> 문자열</td><td class="mono">"7", 'abc'</td><td>문자마다 유니코드 번호</td></tr>
+      <tr><td><code>bool</code> 논리</td><td class="mono">True, False</td><td>사실은 1과 0</td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div>
+<pre class="code">print(type(7))      # &lt;class 'int'&gt;
+print(type(7.0))    # &lt;class 'float'&gt;
+print(type("7"))    # &lt;class 'str'&gt;
+print(7 + 7)        # 14
+print("7" + "7")    # 77  (이어 붙이기)</pre>
+    <div class="call"><strong>핵심</strong><code>+</code>도 자료형에 따라 하는 일이 달라요. 숫자면 더하고, 문자열이면 이어 붙여요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 형변환 -->
+<section class="slide" aria-label="형변환">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>자료형과 형변환</div>
+  <h2>형변환: 자료형 이름이 곧 변환 함수</h2>
+  <div class="grid2">
+<pre class="code">int("42")      # 42      문자열 → 정수
+float("2.5")   # 2.5     문자열 → 실수
+str(100)       # "100"   정수 → 문자열
+int(3.99)      # 3       소수점 아래 버림
+int(-3.99)     # -3      0 쪽으로 버림
+float(4)       # 4.0</pre>
+   <div>
+    <div class="call warn"><strong>오류가 나는 경우</strong><code>int("3.9")</code>, <code>int("12a")</code>는 <code>ValueError</code>가 나요. 정수 모양의 문자열만 바로 <code>int</code>가 돼요. <code>int(float("3.9"))</code>처럼 두 번 거치면 3이 돼요.</div>
+    <div class="call tip"><strong>반올림이 필요하면</strong><code>int()</code>는 버림이에요. 반올림은 <code>round(3.6)</code> → 4를 쓰세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 손으로 형변환 -->
+<section class="slide" aria-label="손으로 채우기: 형변환 결과" id="s-cast">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>결과 예측</div>
+  <h2>실행 결과를 예측해서 적어 보세요</h2>
+  <p class="muted">문자열 결과는 따옴표 없이 써도 돼요. 오류가 나면 <strong>에러</strong>라고 쓰세요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th><th>자료형</th></tr></thead>
+    <tbody>
+     <tr><td><code>int("12") + 3</code></td><td><input class="fill" data-a="15"></td><td><input class="fill" data-a="int"></td></tr>
+     <tr><td><code>"12" + "3"</code></td><td><input class="fill" data-a="123"></td><td><input class="fill" data-a="str"></td></tr>
+     <tr><td><code>int(3.9)</code></td><td><input class="fill" data-a="3"></td><td><input class="fill" data-a="int"></td></tr>
+     <tr><td><code>float("2.5") * 2</code></td><td><input class="fill" data-a="5.0"></td><td><input class="fill" data-a="float"></td></tr>
+     <tr><td><code>str(7) + "7"</code></td><td><input class="fill" data-a="77"></td><td><input class="fill" data-a="str"></td></tr>
+     <tr><td><code>int("3.9")</code></td><td><input class="fill" data-a="에러|오류|error|valueerror"></td><td><input class="fill" data-a="-|없음|x|에러"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 10 input -->
+<section class="slide" aria-label="input 함수">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>입력</div>
+  <h2><code>input()</code>은 언제나 문자열을 돌려준다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">a = input()       # 키보드: 7
+b = input()       # 키보드: 3
+print(a + b)      # 73  ← 문자열 이어 붙이기!
+print(type(a))    # &lt;class 'str'&gt;</pre>
+<pre class="code">a = int(input())  # 7
+b = int(input())  # 3
+print(a + b)      # 10</pre>
+   </div>
+   <div>
+    <div class="call"><strong>왜 문자열일까?</strong>키보드는 숫자가 아니라 <em>문자</em>를 보내요. 4차시의 ASCII처럼 '7'은 코드 55인 문자일 뿐이라 우리가 직접 <code>int()</code>로 바꿔야 해요.</div>
+    <div class="call warn"><strong>온라인 저지 주의</strong><code>input("숫자 입력: ")</code>처럼 안내 문구를 넣으면 그 글자도 출력으로 채점돼 <strong>틀렸습니다</strong>가 나와요. 괄호 안은 비워 두세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 split map stepper -->
+<section class="slide" aria-label="split과 map 단계별 보기" id="s-split">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>입력</div>
+  <h2>한 줄에 여러 값: <code>split</code>과 <code>map</code></h2>
+<pre class="code">a, b = map(<span class="f">int</span>, input().split())</pre>
+  <p>오른쪽 안쪽부터 바깥으로 계산돼요. <strong>다음</strong>을 눌러 한 단계씩 확인하세요. 키보드 입력은 <code class="mono">12 34</code>예요.</p>
+  <div class="stepper">
+  <div class="stage">
+   <div class="step"><div class="op">① input()</div><span class="tok str">"12 34"<small>str 1개</small></span></div>
+   <div class="step"><div class="op">② .split() — 공백을 기준으로 자르기</div><span class="tok str">"12"<small>str</small></span><span class="tok str">"34"<small>str</small></span></div>
+   <div class="step"><div class="op">③ map(int, …) — 하나하나에 int() 적용</div><span class="tok int">12<small>int</small></span><span class="tok int">34<small>int</small></span></div>
+   <div class="step"><div class="op">④ a, b = … — 순서대로 이름 붙이기</div><span class="tok int">a = 12</span><span class="tok int">b = 34</span></div>
+  </div>
+  </div>
+  <div class="call warn"><strong>값의 개수가 다르면</strong>입력이 <code>1 2 3</code>인데 변수가 <code>a, b</code> 두 개뿐이면 <code>ValueError</code>가 나요. 세 개면 <code>a, b, c = …</code>로 받아요.</div>
+ </div>
+</section>
+
+<!-- 12 여러 줄, 빠른 입력 -->
+<section class="slide" aria-label="여러 줄 입력과 빠른 입력">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>입력</div>
+  <h2>여러 줄 입력과 빠른 입력</h2>
+  <div class="grid2">
+   <div>
+    <h3>값이 줄마다 하나씩 올 때</h3>
+<pre class="code"><span class="c"># 입력
+# 472
+# 385</span>
+a = int(input())
+b = input()        # 자릿수를 꺼내려면 문자열로
+print(a * int(b[2]))   # 472 × 5 = 2360</pre>
+    <p class="muted small">이 방식은 백준 2588번 '곱셈'에서 바로 써요.</p>
+   </div>
+   <div>
+    <h3>입력이 아주 많을 때</h3>
+<pre class="code"><span class="k">import</span> sys
+input = sys.stdin.readline
+
+n = int(input())
+name = input().rstrip()   # 줄바꿈 제거</pre>
+    <div class="call tip"><strong>언제 쓰나요?</strong>입력이 수만 줄 이상이면 <code>input()</code>이 느려 시간 초과가 날 수 있어요. 오늘 문제는 <code>input()</code>으로 충분해요.</div>
+    <div class="call warn"><strong>주의</strong><code>readline</code>은 끝의 줄바꿈 <code>\n</code>까지 읽어요. <code>int()</code>는 괜찮지만 문자열은 <code>.rstrip()</code>으로 지워야 해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 print sep end -->
+<section class="slide" aria-label="print의 sep과 end">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>출력</div>
+  <h2><code>print</code>의 두 옵션: <code>sep</code>과 <code>end</code></h2>
+  <div class="grid2">
+   <div>
+<pre class="code">print(<span class="s">"2026"</span>, <span class="s">"12"</span>, <span class="s">"12"</span>)            <span class="c"># 2026 12 12</span>
+print(<span class="s">"2026"</span>, <span class="s">"12"</span>, <span class="s">"12"</span>, sep=<span class="s">"-"</span>)   <span class="c"># 2026-12-12</span>
+print(<span class="s">"a"</span>, <span class="s">"b"</span>, sep=<span class="s">""</span>)               <span class="c"># ab</span>
+
+print(<span class="s">"Hello"</span>, end=<span class="s">" "</span>)
+print(<span class="s">"World"</span>)                         <span class="c"># Hello World</span></pre>
+   </div>
+   <div class="box">
+    <table>
+     <thead><tr><th>옵션</th><th>뜻</th><th>기본값</th></tr></thead>
+     <tbody>
+      <tr><td><code>sep</code></td><td>값과 값 <strong>사이</strong>에 넣을 글자</td><td><code>" "</code> 공백</td></tr>
+      <tr><td><code>end</code></td><td>출력을 <strong>끝낼 때</strong> 붙일 글자</td><td><code>"\n"</code> 줄바꿈</td></tr>
+     </tbody>
+    </table>
+    <div class="call tip"><strong>한 줄에 이어 출력</strong>반복문에서 <code>end=" "</code>를 자주 써요. 8~9차시에서 다시 만나요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 f-string -->
+<section class="slide" aria-label="f-string 형식 지정">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>출력</div>
+  <h2>f-string: 문자열 안에 변수를 바로 넣기</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">name = <span class="s">"세종"</span>
+score = 92.456
+print(<span class="s">f"{name}의 점수는 {score}점"</span>)
+<span class="c"># 세종의 점수는 92.456점</span>
+print(<span class="s">f"{score:.1f}"</span>)   <span class="c"># 92.5  소수 첫째 자리</span>
+print(<span class="s">f"{7:03d}"</span>)       <span class="c"># 007   세 자리, 빈자리 0</span>
+print(<span class="s">f"{7:>4}"</span>)        <span class="c">#    7  오른쪽 정렬 4칸</span>
+print(<span class="s">f"{a} + {b} = {a+b}"</span>) <span class="c"># 식도 넣을 수 있음</span></pre>
+   </div>
+   <div class="box">
+    <table>
+     <thead><tr><th>형식</th><th>의미</th></tr></thead>
+     <tbody>
+      <tr><td><code>:.2f</code></td><td>소수점 아래 2자리 (반올림)</td></tr>
+      <tr><td><code>:5d</code></td><td>정수를 5칸에 오른쪽 정렬</td></tr>
+      <tr><td><code>:05d</code></td><td>5칸, 빈자리는 0</td></tr>
+      <tr><td><code>:&lt;6</code> <code>:^6</code></td><td>왼쪽 · 가운데 정렬</td></tr>
+     </tbody>
+    </table>
+    <div class="call"><strong>같은 결과, 옛날 방식</strong><code>"{:.2f}".format(x)</code>, <code>"%.2f" % x</code>도 있어요. 다른 사람 코드를 읽을 때 알아 두면 좋아요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 손으로 출력 예측 -->
+<section class="slide" aria-label="손으로 채우기: 출력 예측" id="s-print">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>출력 예측</div>
+  <h2>화면에 정확히 무엇이 찍힐까요?</h2>
+  <p class="muted">공백 하나까지 정확하게 써 보세요. 온라인 저지는 글자 하나만 달라도 오답이에요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>출력</th></tr></thead>
+    <tbody>
+     <tr><td><code>print("A", "B", "C")</code></td><td><input class="fill w9" data-a="A B C" data-exact="1"></td></tr>
+     <tr><td><code>print("A", "B", "C", sep="-")</code></td><td><input class="fill w9" data-a="A-B-C" data-exact="1"></td></tr>
+     <tr><td><code>print(1, 2, end="")</code><br><code>print(3)</code></td><td><input class="fill w9" data-a="1 23" data-exact="1"></td></tr>
+     <tr><td><code>print(f"{3.14159:.2f}")</code></td><td><input class="fill w9" data-a="3.14" data-exact="1"></td></tr>
+     <tr><td><code>print(f"{7:03d}")</code></td><td><input class="fill w9" data-a="007" data-exact="1"></td></tr>
+     <tr><td><code>print("ha" * 3)</code></td><td><input class="fill w9" data-a="hahaha" data-exact="1"></td></tr>
+     <tr><td><code>print(10 / 4)</code></td><td><input class="fill w9" data-a="2.5" data-exact="1"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 16 예시 프로그래밍 stepper -->
+<section class="slide" aria-label="예시 프로그래밍: 사칙연산" id="s-run">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>두 수의 사칙연산을 한 줄씩 실행해 보기</h2>
+  <p>문제: 두 자연수 A, B를 한 줄에 입력받아 <code>A+B</code>, <code>A-B</code>, <code>A*B</code>, <code>A/B</code>의 몫, <code>A%B</code>를 한 줄에 하나씩 출력하세요. (백준 10869번 형식)</p>
+  <div id="run1"></div>
+  <div class="call"><strong>짝과 함께 30초</strong><code>a // b</code> 대신 <code>a / b</code>를 쓰면 다섯째 줄 출력은 어떻게 바뀔까요? 이 문제에서는 왜 틀릴까요?</div>
+ </div>
+</section>
+
+<!-- 17 빈칸 코드 -->
+<section class="slide" aria-label="손으로 채우기: 빈칸 코드" id="s-blank">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ④</b>빈칸 코드 완성</div>
+  <h2>빈칸을 채워 코드를 완성하세요</h2>
+  <div class="grid2">
+   <div>
+    <h3>문제 A · 세 수의 합 (백준 11382번 형식)</h3>
+<pre class="code">a, b, c = <input class="blank fill" data-a="map" aria-label="빈칸 1">(int, input().<input class="blank fill" data-a="split" aria-label="빈칸 2">())
+print(a + b <input class="blank narrow fill" data-a="+" aria-label="빈칸 3"> c)</pre>
+    <h3>문제 B · 아이디 뒤에 ??! 붙이기 (백준 10926번 형식)</h3>
+<pre class="code">id = <input class="blank fill" data-a="input" aria-label="빈칸 4">()
+print(id <input class="blank narrow fill" data-a="+" aria-label="빈칸 5"> "??!")</pre>
+   </div>
+   <div>
+    <h3>문제 C · 실수 나눗셈 소수 둘째 자리</h3>
+<pre class="code">a, b = map(<input class="blank fill" data-a="int|float" aria-label="빈칸 6">, input().split())
+print(f"{a <input class="blank narrow fill" data-a="/" aria-label="빈칸 7"> b:<input class="blank fill" data-a=".2f" aria-label="빈칸 8">}")</pre>
+    <p class="muted small">입력 <code>1 3</code> → 출력 <code>0.33</code></p>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 18 OJ 체크리스트 -->
+<section class="slide" aria-label="온라인 저지 제출 체크리스트">
+ <div class="in">
+  <div class="kick"><b>Part 5</b>온라인 저지</div>
+  <h2>제출 전 체크리스트와 자주 하는 실수</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>제출 전에 확인해요</h3>
+    <ol>
+     <li>문제의 <strong>예제 입력</strong>을 넣어 <strong>예제 출력</strong>과 글자 하나까지 같은가?</li>
+     <li><code>input()</code> 괄호 안에 안내 문구가 없는가?</li>
+     <li>값들을 <strong>공백</strong>으로 나눌지 <strong>줄바꿈</strong>으로 나눌지 문제대로 했는가?</li>
+     <li>몫은 <code>//</code>, 실수 나눗셈은 <code>/</code>를 썼는가?</li>
+     <li>언어를 <strong>Python 3</strong>로 골랐는가?</li>
+    </ol>
+   </div>
+   <div>
+    <div class="call warn"><strong>틀렸습니다</strong>출력 형식이 다르거나 안내 문구가 섞였을 때 가장 많이 나와요.</div>
+    <div class="call warn"><strong>런타임 에러 (ValueError)</strong>한 줄에 두 수가 오는데 <code>int(input())</code>으로 받으면 생겨요. <code>split</code>이 필요해요.</div>
+    <div class="call tip"><strong>실수 출력은 오차 허용</strong>백준 1008번처럼 '오차 10<sup>-9</sup> 이하'면 <code>print(a / b)</code> 그대로 내도 맞아요. 자릿수를 지정하는 문제만 f-string을 쓰세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 19 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 5</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">문제 이름을 누르면 acmicpc.net 문제 페이지가 열려요. 수업 시간에는 <strong>기본</strong>을 모두 풀고, 남은 시간에 <strong>응용</strong>으로 넘어가세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 20 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>변수</h3><code>=</code>는 오른쪽을 계산해 왼쪽 이름에 붙이는 '대입'</div>
+   <div><h3>형변환</h3><code>int()</code> <code>float()</code> <code>str()</code> · <code>int()</code>는 버림</div>
+   <div><h3>입력</h3><code>input()</code>은 항상 str<br><code>map(int, input().split())</code></div>
+   <div><h3>출력</h3><code>sep</code> 사이 · <code>end</code> 끝<br><code>f"{x:.2f}"</code></div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 6차시 연산자</strong><code>//</code>와 <code>%</code>를 더 깊이 다루고, 2차시 진법과 이어지는 비트 연산 <code>&amp;</code> <code>|</code> <code>^</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code>를 배워요.</div>
+  <div class="call tip"><strong>과제</strong>백준 '응용' 문제 중 2개 이상 맞히고, 틀렸던 제출의 원인을 한 줄씩 적어 오기.</div>
+ </div>
+</section>
+
+<!-- 21 확인 문제 -->
+<section class="slide" aria-label="확인 문제" id="s-quiz">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 6장: 변수 이름 O/X (1 = 쓸 수 있음) */
+PY.chips('#chips', [['score',1],['_count',1],['2nd_place',0],['my-age',0],['myAge',1],['class',0],['total sum',0],['x1',1],['for_',1],['$money',0]]);
+
+/* 16장: 사칙연산 실행 따라가기 */
+const v = 'a = 7 (int)\nb = 3 (int)';
+PY.runner('#run1', {
+  code: ['a, b = map(int, input().split())','print(a + b)','print(a - b)','print(a * b)','print(a // b)','print(a % b)'],
+  input: '7 3',
+  steps: [[0,v,null],[1,null,'10'],[2,null,'4'],[3,null,'21'],[4,null,'2'],[5,null,'1']]
+});
+
+/* 19장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[1000,'A+B','두 수를 한 줄에 · split과 map'],[1001,'A-B','1000번에서 연산자만 바꾸기'],[10998,'A×B','곱셈 기호는 *'],[10869,'사칙연산','몫 //, 나머지 % · 다섯 줄 출력'],[10430,'나머지','괄호와 % 계산 순서']]],
+ ['응용','var(--org)',[[1008,'A/B','실수 출력 · 오차 허용 범위 읽기'],[10926,'??!','문자열 입력 그대로 이어 붙이기'],[18108,'1998년생인 내가 태국에서는 2541년생?!','불기 → 서기 변환식 세우기'],[11382,'꼬마 정민','세 수 입력 · 아주 큰 정수']]],
+ ['도전','var(--pur)',[[2588,'곱셈','두 줄 입력 · 문자열로 자릿수 꺼내기']]],
+ ['1차시 복습','var(--mute)',[[2557,'Hello World','print 기본'],[10171,'고양이','역슬래시는 \\\\로 출력']]]
+]);
+
+/* 21장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

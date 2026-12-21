@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4차시 문자의 표현</title>
+<meta name="claude:search" content="파이썬 기초 4차시 '문자의 표현' 수업용 슬라이드 덱입니다. 문자에 번호를 붙이는 ASCII, 유니코드와 UTF-8, 파이썬 ord·chr과 문자열 기초(인덱스, len, +, *)를 다룹니다. 눌러 보는 ASCII 표, 글자를 넣으면 코드 포인트와 UTF-8 바이트를 보여 주는 검사기, 손으로 채우기, 백준 문자열 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.ascii{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:8px 0}
+.ascii button{aspect-ratio:1;border:1px solid var(--line);background:var(--bg);border-radius:6px;font:600 clamp(11px,1.6vw,17px) "JetBrains Mono",monospace;padding:0}
+.ascii button.d{background:color-mix(in srgb,var(--org) 18%,var(--bg))}
+.ascii button.u{background:color-mix(in srgb,var(--pur) 18%,var(--bg))}
+.ascii button.l{background:color-mix(in srgb,var(--grn) 18%,var(--bg))}
+.ascii button[aria-pressed=true]{outline:3px solid var(--org);outline-offset:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.big{font:900 clamp(48px,8vw,80px)/1 "JetBrains Mono",monospace;text-align:center;padding:10px 0}
+.insp input{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px;min-height:48px}
+.insp td{font-family:"JetBrains Mono",monospace}
+.idx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center;font-family:"JetBrains Mono",monospace;margin:8px 0}
+.idx span{border-radius:8px;padding:4px 0}
+.idx .ch{border:2px solid var(--pur);font:600 26px "JetBrains Mono",monospace;padding:8px 0}
+.idx small{color:var(--mute);font-size:14px}
+.bitcmp{font:600 clamp(18px,3vw,24px)/1.5 "JetBrains Mono",monospace}
+.bitcmp b{color:var(--org)}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="04">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 1단원 컴퓨터와 데이터 표현</div>
+   <h1>4차시<br>문자의 표현</h1>
+   <p class="sub">글자에 번호를 붙이면 문자도 수가 된다. ASCII에서 유니코드, 그리고 파이썬 문자열까지</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 9문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="문자 A가 번호와 비트로 바뀌는 흐름">
+   <div><div class="lab">문자</div><div class="term">'A'</div></div>
+   <div class="arrow">↓ ord('A') · 번호 붙이기</div>
+   <div><div class="lab">번호 (코드)</div><div class="term">65</div></div>
+   <div class="arrow">↓ 2차시처럼 2진수로</div>
+   <div><div class="lab">메모리 속 1바이트</div><div class="term">0100 0001</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>문자 인코딩이 무엇인지 설명할 수 있다.</li>
+     <li>ASCII 표에서 숫자 · 대문자 · 소문자의 규칙을 찾을 수 있다.</li>
+     <li><code>ord</code> · <code>chr</code>로 문자와 번호를 서로 바꿀 수 있다.</li>
+     <li>유니코드와 UTF-8의 관계, 글자마다 바이트 수가 다른 이유를 말할 수 있다.</li>
+     <li>문자열의 인덱스, <code>len</code>, <code>+</code>, <code>*</code>를 쓸 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:90%">30분 · ASCII·유니코드·str</i></div>
+     <div><span>손계산</span><i style="width:33%;background:var(--grn)">10분 · ord/chr·인덱스</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>2~3차시와 연결</strong>수를 0과 1로 쓰는 법을 배웠어요. 문자는 '번호'를 거쳐 같은 방법으로 저장돼요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 인코딩 -->
+<section class="slide" aria-label="문자 인코딩이란">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>ASCII</div>
+  <h2>문자 인코딩: 글자와 번호의 약속</h2>
+  <div class="grid2">
+   <div>
+    <div class="call"><strong>컴퓨터는 글자를 모른다</strong>메모리에는 0과 1만 있어요. 그래서 'A는 65번, B는 66번…' 같은 <strong>약속(표)</strong>을 정해 두고 번호를 저장해요.</div>
+    <div class="call"><strong>인코딩과 디코딩</strong>글자 → 번호(바이트)로 바꾸는 것을 <strong>인코딩</strong>, 번호 → 글자로 되돌리는 것을 <strong>디코딩</strong>이라고 해요.</div>
+    <div class="call warn"><strong>약속이 다르면 글자가 깨진다</strong>다른 표로 저장한 파일을 열면 '뷁똠' 같은 이상한 글자가 보여요. 17차시에 CSV 파일을 읽을 때 다시 만나요.</div>
+   </div>
+   <div class="box">
+    <h3>ASCII (1963년, 미국)</h3>
+    <ul>
+     <li>7비트 → 2<sup>7</sup> = <strong>128개</strong> 문자</li>
+     <li>0~31: 줄바꿈(10), 탭(9) 같은 제어 문자</li>
+     <li>32: 공백, 33~126: 눈에 보이는 문자</li>
+     <li>영어 알파벳, 숫자, 기호만 있고 한글은 없어요.</li>
+    </ul>
+    <p class="small muted">1바이트(8비트) 중 7비트만 써요. 남는 맨 앞 비트는 항상 0이에요.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 ASCII 표 -->
+<section class="slide" aria-label="눌러 보는 ASCII 표">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>ASCII</div>
+  <h2>눌러 보는 ASCII 표 (32 ~ 127)</h2>
+  <div class="grid2">
+   <div>
+    <div class="ascii" id="ascii" aria-label="ASCII 문자 표"></div>
+    <div class="legend"><span><i style="background:color-mix(in srgb,var(--org) 40%,transparent)"></i>숫자</span><span><i style="background:color-mix(in srgb,var(--pur) 40%,transparent)"></i>대문자</span><span><i style="background:color-mix(in srgb,var(--grn) 40%,transparent)"></i>소문자</span><span>한 줄에 16개 · 행이 16진수 앞자리</span></div>
+   </div>
+   <div class="box">
+    <div class="big" id="aBig">A</div>
+    <div class="readout">
+     <div><small>10진수</small><b id="aDec">65</b></div>
+     <div><small>16진수</small><b id="aHex">41</b></div>
+     <div><small>2진수</small><b id="aBin">0100 0001</b></div>
+    </div>
+    <p class="mono small" id="aPy" style="margin-top:12px">ord('A') == 65 · chr(65) == 'A'</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 ASCII 규칙 -->
+<section class="slide" aria-label="ASCII의 규칙">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>ASCII</div>
+  <h2>외워 두면 편한 세 개의 시작점</h2>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>문자</th><th>번호</th><th>범위</th></tr></thead>
+     <tbody>
+      <tr><td class="mono">'0'</td><td class="mono">48</td><td>'0' ~ '9' → 48 ~ 57</td></tr>
+      <tr><td class="mono">'A'</td><td class="mono">65</td><td>'A' ~ 'Z' → 65 ~ 90</td></tr>
+      <tr><td class="mono">'a'</td><td class="mono">97</td><td>'a' ~ 'z' → 97 ~ 122</td></tr>
+     </tbody>
+    </table>
+    <div class="call tip"><strong>글자 숫자 → 진짜 숫자</strong><code>ord('7') - ord('0')</code> = 55 - 48 = 7. 5차시에 배울 <code>int('7')</code>이 안에서 하는 일과 같아요.</div>
+   </div>
+   <div>
+    <h3>대문자와 소문자의 차이는 32</h3>
+    <div class="bitcmp">'A' = 65 = 01<b>0</b>0 0001<br>'a' = 97 = 01<b>1</b>0 0001</div>
+    <div class="call"><strong>비트 하나 차이</strong>32 = 2<sup>5</sup>예요. 대문자와 소문자는 2진수로 딱 한 자리(32 자리)만 달라요. 6차시 비트 연산으로 대소문자를 바꿀 수도 있어요.</div>
+    <div class="call warn"><strong>순서 비교도 번호로</strong>파이썬에서 <code>'Z' &lt; 'a'</code>는 True예요. 90 &lt; 97이니까요. 대문자가 소문자보다 항상 '앞'이에요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 ord chr -->
+<section class="slide" aria-label="ord와 chr">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>파이썬</div>
+  <h2><code>ord</code>와 <code>chr</code>: 문자 ↔ 번호</h2>
+  <div class="grid2">
+<pre class="code">ord(<span class="s">'A'</span>)          <span class="c"># 65    문자 → 번호</span>
+chr(<span class="n">66</span>)           <span class="c"># 'B'   번호 → 문자</span>
+chr(ord(<span class="s">'A'</span>) + <span class="n">2</span>)  <span class="c"># 'C'   두 칸 뒤 문자</span>
+ord(<span class="s">'b'</span>) - ord(<span class="s">'a'</span>) <span class="c"># 1     알파벳 순서</span>
+chr(ord(<span class="s">'g'</span>) - <span class="n">32</span>) <span class="c"># 'G'   소문자 → 대문자</span>
+ord(<span class="s">'가'</span>)         <span class="c"># 44032 한글도 된다</span>
+hex(ord(<span class="s">'가'</span>))    <span class="c"># '0xac00'</span></pre>
+   <div>
+    <div class="call"><strong>ord = ordinal (순서 번호)</strong>문자 <strong>한 개</strong>만 넣을 수 있어요. <code>ord('AB')</code>는 에러예요.</div>
+    <div class="call"><strong>chr = character (문자)</strong>정수를 넣으면 그 번호의 문자를 돌려줘요.</div>
+    <div class="call tip"><strong>11차시 예고: 시저 암호</strong>모든 글자를 <code>chr(ord(c) + 3)</code>처럼 세 칸씩 밀면 고대 로마의 암호가 돼요. 오늘 배운 두 함수로 만들어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: ord와 chr">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>ord · chr</div>
+  <h2>ASCII 표를 보지 않고 결과를 써 보세요</h2>
+  <p class="muted">시작점 48, 65, 97만 기억하면 모두 계산할 수 있어요. 문자는 따옴표 없이 써도 돼요.</p>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>코드</th><th>결과</th></tr></thead>
+     <tbody>
+      <tr><td><code>ord('C')</code></td><td><input class="fill" data-a="67" aria-label="1번"></td></tr>
+      <tr><td><code>ord('c')</code></td><td><input class="fill" data-a="99" aria-label="2번"></td></tr>
+      <tr><td><code>chr(70)</code></td><td><input class="fill" data-a="f|'F'" aria-label="3번"></td></tr>
+      <tr><td><code>ord('9')</code></td><td><input class="fill" data-a="57" aria-label="4번"></td></tr>
+      <tr><td><code>chr(ord('a') + 25)</code></td><td><input class="fill" data-a="z" aria-label="5번"></td></tr>
+      <tr><td><code>ord('Z') - ord('A')</code></td><td><input class="fill" data-a="25" aria-label="6번"></td></tr>
+      <tr><td><code>ord('5') - ord('0')</code></td><td><input class="fill" data-a="5" aria-label="7번"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>생각해 보기</strong><code>chr(ord('x') + 3)</code>은 무엇일까요? 'z' 다음은 어떻게 될까요?</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p>'x'는 120이라 123번 문자 <code>{</code>가 나와요. 알파벳 안에서 돌게 하려면 26으로 나눈 나머지(<code>%</code>)를 써야 해요. 6차시 연산자와 11차시 시저 암호에서 해결해요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 예시 프로그래밍 -->
+<section class="slide" aria-label="예시 프로그래밍: 문자 다루기">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>소문자 하나를 입력받아 번호, 대문자, 세 칸 뒤 문자 출력하기</h2>
+  <div id="run1"></div>
+  <div class="call"><strong>짝과 함께 30초</strong>입력이 대문자 <code class="mono">G</code>라면 셋째 출력은 무엇이 될까요? 왜 그럴까요?</div>
+ </div>
+</section>
+
+<!-- 9 유니코드 -->
+<section class="slide" aria-label="유니코드">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>유니코드</div>
+  <h2>유니코드: 세상의 모든 글자에 번호를</h2>
+  <div class="grid2">
+   <div>
+    <div class="call"><strong>ASCII의 한계</strong>128개로는 한글, 한자, 아랍 문자, 이모지를 담을 수 없어요. 나라마다 따로 표를 만들다 보니 서로 글자가 깨졌어요.</div>
+    <div class="call"><strong>유니코드 (Unicode)</strong>전 세계 문자에 겹치지 않는 번호(코드 포인트)를 하나씩 붙인 표예요. <code class="mono">U+</code> 뒤에 16진수로 써요. 처음 128개는 ASCII와 같아요.</div>
+   </div>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>문자</th><th>코드 포인트</th><th>10진수</th></tr></thead>
+     <tbody>
+      <tr><td class="mono">A</td><td class="mono">U+0041</td><td class="mono">65</td></tr>
+      <tr><td class="mono">é</td><td class="mono">U+00E9</td><td class="mono">233</td></tr>
+      <tr><td class="mono">가</td><td class="mono">U+AC00</td><td class="mono">44032</td></tr>
+      <tr><td class="mono">힣</td><td class="mono">U+D7A3</td><td class="mono">55203</td></tr>
+      <tr><td class="mono">😀</td><td class="mono">U+1F600</td><td class="mono">128512</td></tr>
+     </tbody>
+    </table>
+    <div class="call tip"><strong>한글 음절 11,172자</strong>'가'(AC00)부터 '힣'(D7A3)까지 초성 19 × 중성 21 × 종성 28 = 11,172자가 순서대로 들어 있어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 UTF-8 검사기 -->
+<section class="slide" aria-label="UTF-8 검사기">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>유니코드</div>
+  <h2>UTF-8: 번호를 1~4바이트로 저장하는 방법</h2>
+  <div class="grid2">
+   <div class="insp">
+    <label for="u8in"><strong>글자를 입력해 보세요</strong></label>
+    <input id="u8in" value="A가😀" autocomplete="off">
+    <div class="scroll" style="margin-top:10px">
+     <table>
+      <thead><tr><th>문자</th><th>코드 포인트</th><th>UTF-8 바이트 (16진수)</th><th>바이트 수</th></tr></thead>
+      <tbody id="u8out"></tbody>
+     </table>
+    </div>
+    <p class="mono small" id="u8sum"></p>
+   </div>
+   <div>
+    <div class="scroll">
+     <table>
+      <thead><tr><th>코드 포인트 범위</th><th>바이트</th><th>예</th></tr></thead>
+      <tbody>
+       <tr><td class="mono">U+0000 ~ 007F</td><td>1</td><td>영문, 숫자 (ASCII 그대로)</td></tr>
+       <tr><td class="mono">U+0080 ~ 07FF</td><td>2</td><td>é, 그리스·러시아 문자</td></tr>
+       <tr><td class="mono">U+0800 ~ FFFF</td><td>3</td><td>한글, 한자, 일본어</td></tr>
+       <tr><td class="mono">U+10000 ~</td><td>4</td><td>이모지</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <div class="call tip"><strong>왜 UTF-8을 쓸까?</strong>영어 파일은 ASCII와 똑같이 1바이트씩이라 옛 프로그램과도 잘 맞아요. 지금 웹 페이지의 대부분이 UTF-8이에요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 바이트 수">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>글자 수와 바이트 수</div>
+  <h2>len()은 글자 수, encode()는 바이트</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">s = <span class="s">"가A"</span>
+len(s)               <span class="c"># 2  글자 수</span>
+s.encode(<span class="s">"utf-8"</span>)     <span class="c"># b'\xea\xb0\x80A'</span>
+len(s.encode(<span class="s">"utf-8"</span>)) <span class="c"># 4  바이트 수 (3 + 1)</span></pre>
+    <div class="call"><strong>파이썬 문자열은 유니코드</strong><code>len</code>은 바이트가 아니라 글자 수를 세요. 파일이나 네트워크로 보낼 때만 <code>encode</code>로 바이트가 돼요.</div>
+   </div>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>코드</th><th>결과</th></tr></thead>
+     <tbody>
+      <tr><td><code>len("hello")</code></td><td><input class="fill" data-a="5" aria-label="1번"></td></tr>
+      <tr><td><code>len("hello".encode())</code></td><td><input class="fill" data-a="5" aria-label="2번"></td></tr>
+      <tr><td><code>len("파이썬")</code></td><td><input class="fill" data-a="3" aria-label="3번"></td></tr>
+      <tr><td><code>len("파이썬".encode())</code></td><td><input class="fill" data-a="9" aria-label="4번"></td></tr>
+      <tr><td><code>len("Hi 세종".encode())</code></td><td><input class="fill" data-a="9" aria-label="5번"></td></tr>
+      <tr><td><code>len("😀".encode())</code></td><td><input class="fill" data-a="4" aria-label="6번"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 문자열 기초 -->
+<section class="slide" aria-label="문자열 기초">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>문자열</div>
+  <h2>문자열(str): 글자가 순서대로 늘어선 것</h2>
+  <div class="grid2">
+   <div>
+    <div class="idx">
+     <small>0</small><small>1</small><small>2</small><small>3</small><small>4</small><small>5</small>
+     <span class="ch">P</span><span class="ch">y</span><span class="ch">t</span><span class="ch">h</span><span class="ch">o</span><span class="ch">n</span>
+     <small>-6</small><small>-5</small><small>-4</small><small>-3</small><small>-2</small><small>-1</small>
+    </div>
+    <p class="small muted">번호(인덱스)는 <strong>0부터</strong> 시작해요. 뒤에서부터는 -1, -2 …로 셀 수 있어요.</p>
+   </div>
+<pre class="code">s = <span class="s">"Python"</span>
+s[<span class="n">0</span>]        <span class="c"># 'P'</span>
+s[-<span class="n">1</span>]       <span class="c"># 'n'  마지막 글자</span>
+len(s)      <span class="c"># 6</span>
+s + <span class="s">"!"</span>     <span class="c"># 'Python!'   이어 붙이기</span>
+<span class="s">"ab"</span> * <span class="n">3</span>    <span class="c"># 'ababab'    반복</span>
+<span class="s">"th"</span> <span class="k">in</span> s   <span class="c"># True        포함 여부</span>
+s[<span class="n">6</span>]        <span class="c"># IndexError  범위 밖</span></pre>
+  </div>
+  <div class="call warn"><strong>문자열은 바꿀 수 없다</strong><code>s[0] = "J"</code>는 에러예요. 바꾸려면 <code>"J" + s[1:]</code>처럼 새 문자열을 만들어요. 슬라이싱 <code>[1:]</code>은 11차시에 자세히 배워요.</div>
+ </div>
+</section>
+
+<!-- 13 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 문자열 인덱스">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>인덱스와 연산</div>
+  <h2><code>s = "Sejong"</code>일 때 결과를 쓰세요</h2>
+  <p class="muted">문자열은 따옴표 없이, 에러가 나면 <strong>에러</strong>라고 쓰세요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+     <tr><td><code>s[0]</code></td><td><input class="fill" data-a="s" data-exact="1" aria-label="1번"></td></tr>
+     <tr><td><code>s[3]</code></td><td><input class="fill" data-a="o" data-exact="1" aria-label="2번"></td></tr>
+     <tr><td><code>s[-1]</code></td><td><input class="fill" data-a="g" data-exact="1" aria-label="3번"></td></tr>
+     <tr><td><code>len(s)</code></td><td><input class="fill" data-a="6" aria-label="4번"></td></tr>
+     <tr><td><code>s[1] + s[0]</code></td><td><input class="fill" data-a="eS" data-exact="1" aria-label="5번"></td></tr>
+     <tr><td><code>s[0] * 3</code></td><td><input class="fill" data-a="SSS" data-exact="1" aria-label="6번"></td></tr>
+     <tr><td><code>s[6]</code></td><td><input class="fill" data-a="에러|오류|error|indexerror" aria-label="7번"></td></tr>
+     <tr><td><code>ord(s[0])</code></td><td><input class="fill" data-a="83" aria-label="8번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 14 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 5</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">글자 한 줄 입력은 <code>s = input()</code>, 정수 한 줄은 <code>n = int(input())</code>으로 받아요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 15 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>ASCII</h3>7비트 128자<br>'0'=48, 'A'=65, 'a'=97</div>
+   <div><h3>ord · chr</h3><code>ord('A')</code> → 65<br><code>chr(65)</code> → 'A'</div>
+   <div><h3>유니코드 · UTF-8</h3>모든 문자에 번호<br>저장은 1~4바이트, 한글 3바이트</div>
+   <div><h3>문자열</h3>인덱스 0부터, -1은 끝<br><code>len</code> <code>+</code> <code>*</code> <code>in</code></div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 5차시 변수와 입출력</strong>1단원에서 배운 정수 · 실수 · 문자를 '변수'에 담고, 키보드로 입력받는 방법을 제대로 배워요. 지금까지 따라 쓰던 <code>map(int, input().split())</code>의 비밀도 풀려요.</div>
+  <div class="call tip"><strong>과제</strong>내 이름(영문)의 각 글자를 <code>ord</code>로 바꾼 번호를 적어 오기. 백준 '응용' 2문제 이상 맞히기.</div>
+ </div>
+</section>
+
+<!-- 16 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+
+/* 4장: ASCII 표 */
+const cls = c => c >= 48 && c <= 57 ? 'd' : c >= 65 && c <= 90 ? 'u' : c >= 97 && c <= 122 ? 'l' : '';
+const label = c => c === 32 ? '␣' : c === 127 ? '␡' : String.fromCharCode(c);
+$('#ascii').innerHTML = Array.from({ length: 96 }, (_, i) => i + 32)
+  .map(c => `<button class="${cls(c)}" data-c="${c}" aria-pressed="${c === 65}" aria-label="${c}번 ${c === 32 ? '공백' : c === 127 ? '삭제' : PY.esc(label(c))}">${PY.esc(label(c))}</button>`).join('');
+const show = c => {
+  document.querySelectorAll('#ascii button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === c));
+  const ch = c === 32 ? ' ' : c === 127 ? '' : String.fromCharCode(c);
+  $('#aBig').textContent = c === 32 ? '␣' : c === 127 ? 'DEL' : ch;
+  $('#aDec').textContent = c;
+  $('#aHex').textContent = c.toString(16).toUpperCase();
+  $('#aBin').textContent = c.toString(2).padStart(8, '0').replace(/(.{4})/, '$1 ');
+  const lit = c === 39 ? '"\'"' : c === 92 ? "'\\\\'" : c === 127 ? "'\\x7f'" : `'${ch}'`;
+  $('#aPy').textContent = `ord(${lit}) == ${c} · chr(${c}) == ${lit}`;
+};
+$('#ascii').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.c); });
+show(65);
+
+/* 8장: 문자 다루기 실행 따라가기 */
+PY.runner('#run1', {
+  code: ['c = input()','n = ord(c)','print(n)','print(chr(n - 32))','print(chr(n + 3))'],
+  input: 'g',
+  steps: [[0,"c = 'g' (str)",null],[1,"c = 'g' (str)\nn = 103 (int)",null],[2,null,'103'],[3,null,'G'],[4,null,'j']]
+});
+
+/* 10장: UTF-8 검사기 */
+const enc = new TextEncoder();
+const u8 = () => {
+  const s = $('#u8in').value;
+  const chars = [...s].slice(0, 30);
+  let total = 0;
+  $('#u8out').innerHTML = chars.map(ch => {
+    const cp = ch.codePointAt(0), bs = [...enc.encode(ch)];
+    total += bs.length;
+    return `<tr><td>${ch === ' ' ? '␣' : PY.esc(ch)}</td><td>U+${cp.toString(16).toUpperCase().padStart(4, '0')}</td><td>${bs.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ')}</td><td>${bs.length}</td></tr>`;
+  }).join('');
+  $('#u8sum').textContent = s ? `len(s) = ${[...s].length}  ·  len(s.encode()) = ${enc.encode(s).length}` : '';
+};
+$('#u8in').addEventListener('input', u8);
+u8();
+
+/* 14장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[11654,'아스키 코드','ord() 한 번'],[2743,'단어 길이 재기','len()'],[27866,'문자와 문자열','i번째 글자 · 인덱스는 0부터라 i-1'],[10926,'??!','문자열 + 문자열']]],
+ ['응용','var(--org)',[[2744,'대소문자 바꾸기','s.swapcase() 메서드 미리 쓰기'],[1152,'단어의 개수','len(input().split())'],[11720,'숫자의 합','둘째 줄을 sum(map(int, s))로']]],
+ ['도전','var(--pur)',[[2908,'상수','s[::-1]로 뒤집기 · max()'],[5622,'다이얼','문자마다 시간 더하기 · 반복문 필요']]]
+]);
+
+/* 16장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

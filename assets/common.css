@@ -1,0 +1,173 @@
+/* =========================================================
+   파이썬 기초 교안 공통 스타일
+   - 색, 글꼴, 슬라이드 덱, 활동(채점·단계 보기·실행 따라가기) 모양
+   - 여기서 바꾸면 모든 차시에 함께 반영돼요.
+   ========================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131f);--ink:light-dark(#1b1830,#eceaf6);--mute:light-dark(#5d5a72,#aaa7be);--pur:light-dark(#5332e6,#a897ff);--grn:light-dark(#0b8a5f,#53d6a0);--org:light-dark(#d24f0a,#ff9d63);--card:light-dark(#f3f1fb,#201d2f);--line:light-dark(#dfdaf0,#363150);--hl:light-dark(#fff1e0,#3a2a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif}
+body.lesson{overflow:hidden}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em}h2{font-size:clamp(26px,4.2vw,40px);font-weight:900}h3{font-size:19px}
+p{margin:.4em 0 .8em}code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.muted{color:var(--mute)}.small{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- 슬라이드 덱 ---------- */
+.deck{display:flex;height:calc(100dvh - 60px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(20px,4vw,48px) clamp(16px,5vw,64px) 40px}
+.in{max-width:1080px;margin:0 auto}
+.kick{color:var(--pur);font-weight:700;font-size:15px;margin-bottom:6px}
+.kick b{background:var(--pur);color:var(--bg);border-radius:6px;padding:1px 8px;margin-right:6px;font-size:13px}
+
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:16px;background:var(--bg);border-top:1px solid var(--line);padding:0 12px}
+.nav button{width:48px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:20px}
+.nav .cnt{font:600 16px "JetBrains Mono",monospace;min-width:5.5em;text-align:center}
+.nav .home{position:absolute;left:12px;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:15px;font-weight:700}
+.nav .home:hover{color:var(--pur)}
+.bar{position:fixed;left:0;bottom:60px;height:4px;background:var(--org);width:0;transition:width .3s}
+@media(max-width:600px){.nav .home{font-size:0;padding:0 8px}.nav .home::before{content:"☰";font-size:20px}}
+
+/* ---------- 기본 블록 ---------- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.call{border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--card);border-left:5px solid var(--pur)}
+.call.tip{border-color:var(--grn)}.call.warn{border-color:var(--org)}
+.call strong:first-child{display:block;font-size:14px;color:var(--mute)}
+pre.code{background:#1c1a2b;color:#e9e6ff;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.6;margin:10px 0}
+.k{color:#c9a6ff}.s{color:#9ff0b9}.n{color:#ffc58a}.c{color:#8c88a8}.f{color:#7fd3ff}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}th{color:var(--mute);font-weight:500;font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;background:var(--pur);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--pur);border:2px solid var(--pur)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{font-weight:700}.msg.ok{color:var(--grn)}.msg.no{color:var(--org)}
+details.box summary{cursor:pointer;font-weight:700;min-height:28px}
+
+/* ---------- 표지 ---------- */
+.cover{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:32px;align-items:center;min-height:100%}
+.cover h1{font-size:clamp(40px,7vw,68px);font-weight:900;line-height:1.05}
+.cover .sub{font-size:19px;color:var(--mute)}
+.flow{background:var(--pur);color:#fff;border-radius:22px;padding:24px;display:grid;gap:14px}
+.flow .lab{font-size:13px;opacity:.8}
+.term{background:#1c1a2b;color:#e9e6ff;border-radius:12px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:18px;white-space:pre-wrap}
+.vars{display:flex;gap:12px;flex-wrap:wrap}
+.var{background:#fff;color:#1b1830;border-radius:12px;padding:8px 14px;min-width:96px}
+.var small{display:block;font-size:12px;color:#5d5a72}.var span{font:600 26px "JetBrains Mono",monospace}
+.arrow{text-align:center;font-size:22px;opacity:.85}
+
+/* ---------- 학습목표 · 시간 막대 ---------- */
+.plan{display:grid;gap:8px;margin-top:8px}
+.plan div{display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center}
+.plan i{display:block;height:30px;border-radius:8px;background:var(--pur);color:#fff;font-style:normal;font-size:13px;padding:5px 10px;white-space:nowrap;overflow:hidden}
+.goals li{margin:6px 0}
+
+/* ---------- 메모리 칸 ---------- */
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.cell{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--bg)}
+.cell .nm{display:inline-block;background:var(--pur);color:#fff;border-radius:6px;padding:0 10px;font:600 15px "JetBrains Mono",monospace}
+.cell .v{font:600 26px "JetBrains Mono",monospace;margin:6px 0 0}
+.cell .t{font-size:13px;color:var(--mute)}
+
+/* ---------- 손으로 채우기 (채점 칸) ---------- */
+.fill{width:6.5em;padding:6px 8px;border:2px dashed var(--line);border-radius:8px;background:var(--bg);font-family:"JetBrains Mono",monospace;font-size:16px}
+.fill.w9{width:9em}.fill.w12{width:12em}
+.fill.ok{border:2px solid var(--grn);background:color-mix(in srgb,var(--grn) 12%,var(--bg))}
+.fill.no{border:2px solid var(--org);background:color-mix(in srgb,var(--org) 12%,var(--bg))}
+.blank{width:5.2em;padding:2px 6px;border:2px dashed #6f6a8e;border-radius:6px;background:#2a2640;color:#fff;font:600 15px "JetBrains Mono",monospace}
+.blank.narrow{width:2.6em}
+.blank.ok{border:2px solid #53d6a0;background:#173a2d}.blank.no{border:2px solid #ff9d63;background:#3a2a1c}
+
+/* ---------- O/X 칩 ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:44px;font:600 16px "JetBrains Mono",monospace}
+.chip[data-s=O]{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 14%,var(--bg))}
+.chip[data-s=X]{border-color:var(--mute);text-decoration:line-through;opacity:.75}
+.chip.ok{box-shadow:0 0 0 3px var(--grn)}.chip.no{box-shadow:0 0 0 3px var(--org)}
+
+/* ---------- 단계별 보기 (stepper) ---------- */
+.stage{display:grid;gap:10px;margin:12px 0}
+.step{border:2px solid var(--line);border-radius:14px;padding:12px 14px;opacity:.35;transition:opacity .3s,border-color .3s}
+.step.on{opacity:1}.step.cur{border-color:var(--org);background:var(--hl)}
+.step .op{font:600 15px "JetBrains Mono",monospace;color:var(--pur)}
+.tok{display:inline-block;border-radius:8px;padding:4px 10px;margin:4px 6px 0 0;font:600 18px "JetBrains Mono",monospace;border:2px solid var(--line);background:var(--bg)}
+.tok.str{border-color:var(--grn)}.tok.int{border-color:var(--org)}.tok.pur{border-color:var(--pur)}
+.tok small{font:500 11px "Noto Sans KR",sans-serif;color:var(--mute);margin-left:6px}
+
+/* ---------- 실행 따라가기 (runner) ---------- */
+.run{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lines{background:#1c1a2b;border-radius:12px;padding:10px 0;font:15px/1.5 "JetBrains Mono",monospace;color:#e9e6ff}
+.lines div{padding:3px 14px;border-left:4px solid transparent;white-space:pre;overflow-x:auto}
+.lines div.cur{background:#3a2a1c;border-left-color:#ff9d63}
+.lines div::before{content:attr(data-n);color:#6f6a8e;margin-right:14px}
+.panel{display:grid;gap:10px}
+.panel .box{padding:10px 14px}
+.panel h3{font-size:14px;color:var(--mute);margin:0 0 4px;font-weight:500}
+.out{font:600 18px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;min-height:1.5em}
+
+/* ---------- 비트 토글 ---------- */
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+.bit{display:grid;gap:2px;justify-items:center}
+.bit button{width:100%;aspect-ratio:1/1.1;max-height:72px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font:600 clamp(20px,4vw,30px) "JetBrains Mono",monospace}
+.bit button[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+.bit small{font:500 12px "JetBrains Mono",monospace;color:var(--mute)}
+.bit.sign button[aria-pressed=true]{background:var(--org);border-color:var(--org)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.readout div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.readout small{display:block;font-size:13px;color:var(--mute)}
+.readout b{font:600 22px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+
+/* ---------- 백준 문제 목록 ---------- */
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lv h3{display:flex;align-items:center;gap:8px}
+.lv h3 i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.prob{display:grid;grid-template-columns:4.2em 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;min-height:44px}
+.prob:hover .t{color:var(--pur);text-decoration:underline}
+.prob .no{font:600 15px "JetBrains Mono",monospace;color:var(--pur)}
+.prob .t{font-weight:700}.prob .h{grid-column:2;font-size:14px;color:var(--mute)}
+
+/* ---------- 정리 ---------- */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:10px 0 16px}
+.sum div{background:var(--card);border-radius:14px;padding:14px 16px;border-top:5px solid var(--pur)}
+.sum code{font-size:15px}
+
+/* ---------- 확인 문제 · 교사 잠금 ---------- */
+.q{border-bottom:1px solid var(--line);padding:14px 0}
+.q p{margin:0 0 8px;font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;min-height:44px;font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 14%,var(--bg))}
+.ans{display:none;margin-top:8px;font-weight:700;color:var(--grn)}
+.ans.show{display:block}
+.lock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.lock input{width:10em;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px}
+
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}pre.code{font-size:13.5px}.bits{gap:4px}}
+
+/* ---------- 계정 · DB 연동 ---------- */
+.nav .acct{position:absolute;right:12px;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--pur);text-decoration:none;font-size:15px;font-weight:700;max-width:30vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nav .acct[hidden]{display:none}
+@media(max-width:600px){.nav .acct{font-size:13px;max-width:24vw;padding:0 6px}}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.q.ok p::after{content:"  ✓ 맞음";color:var(--grn);font-weight:700}
+.q.no p::after{content:"  ✗ 다시";color:var(--org);font-weight:700}
+.q.no .fill{border-color:var(--org)}
+.form{display:grid;gap:10px;max-width:420px}
+.form label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.form input,.form select{padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px;font-weight:400}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 16px;min-height:44px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+.page{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,5vw,48px) 64px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.topbar a{color:var(--pur);font-weight:700;text-decoration:none}
+.mx td,.mx th{text-align:center;white-space:nowrap}.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .hi{color:var(--grn);font-weight:700}.mx .lo{color:var(--org);font-weight:700}

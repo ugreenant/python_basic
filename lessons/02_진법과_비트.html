@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2차시 진법과 비트</title>
+<meta name="claude:search" content="파이썬 기초 2차시 '진법과 비트' 수업용 슬라이드 덱입니다. 비트와 바이트, 자리값, 10진수와 2진수 변환, 8진수와 16진수, 파이썬의 bin·oct·hex·int(x, base)를 다룹니다. 비트를 눌러 켜고 끄는 변환기, 단계별 나눗셈 보기, 손으로 채우는 변환표, 백준 진법 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.place{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin:10px 0}
+.place>*{border-radius:10px;padding:8px 4px}
+.place .h{color:var(--mute);font-size:14px;text-align:left;align-self:center}
+.place .w{background:var(--card);font:600 15px "JetBrains Mono",monospace}
+.place .d{border:2px solid var(--pur);font:600 24px "JetBrains Mono",monospace}
+.div{font:600 18px/1.4 "JetBrains Mono",monospace}
+.div b{color:var(--org)}
+.grp{font:600 clamp(18px,3vw,26px) "JetBrains Mono",monospace;letter-spacing:.04em}
+.grp span{display:inline-block;border-bottom:4px solid var(--pur);margin-right:10px;padding:0 2px}
+.grp span:nth-child(even){border-color:var(--org)}
+.range td:last-child{font-family:"JetBrains Mono",monospace}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="02">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 1단원 컴퓨터와 데이터 표현</div>
+   <h1>2차시<br>진법과 비트</h1>
+   <p class="sub">0과 1 두 글자로 모든 수를 쓰는 방법, 그리고 파이썬으로 진법 바꾸기</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 9문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="같은 수를 여러 진법으로 쓴 모습">
+   <div><div class="lab">10진수 · 사람이 쓰는 수</div><div class="term">45</div></div>
+   <div class="arrow">↓ bin(45)</div>
+   <div><div class="lab">2진수 · 컴퓨터가 저장하는 수</div><div class="term">0b101101</div></div>
+   <div class="arrow">↓ 네 자리씩 묶기 → hex(45)</div>
+   <div><div class="lab">16진수 · 2진수를 짧게 쓴 수</div><div class="term">0x2d</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>비트와 바이트의 뜻, n비트로 나타낼 수 있는 수의 개수를 설명할 수 있다.</li>
+     <li>자리값을 이용해 2진수를 10진수로 바꿀 수 있다.</li>
+     <li>나눗셈을 반복해 10진수를 2진수로 바꿀 수 있다.</li>
+     <li>2진수를 묶어 8진수 · 16진수로 바꿀 수 있다.</li>
+     <li><code>bin</code> · <code>oct</code> · <code>hex</code> · <code>int(x, base)</code>로 진법 문제를 풀 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:90%">30분 · 비트·자리값·변환·8/16진수</i></div>
+     <div><span>손계산</span><i style="width:33%;background:var(--grn)">10분 · 변환표</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>1차시와 연결</strong>'모든 정보는 0과 1'이라고 했죠. 오늘은 그 0과 1로 수를 쓰는 규칙을 배워요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 비트와 바이트 -->
+<section class="slide" aria-label="비트와 바이트">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>비트</div>
+  <h2>비트(bit)와 바이트(byte)</h2>
+  <div class="grid2">
+   <div>
+    <div class="call"><strong>비트 = 0 또는 1 하나</strong>binary digit의 줄임말이에요. 스위치 하나가 꺼짐(0)과 켜짐(1) 두 상태를 가져요.</div>
+    <div class="call"><strong>바이트 = 비트 8개</strong>컴퓨터가 메모리를 다루는 기본 단위예요. 1바이트로 2<sup>8</sup> = 256가지를 나타내요.</div>
+    <div class="call tip"><strong>규칙</strong>비트가 하나 늘 때마다 경우의 수가 2배가 돼요. n비트 → 2<sup>n</sup>가지.</div>
+   </div>
+   <div class="scroll">
+    <table class="range">
+     <thead><tr><th>비트 수</th><th>경우의 수</th><th>0부터 셀 때 가장 큰 수</th></tr></thead>
+     <tbody>
+      <tr><td>1비트</td><td>2</td><td>1</td></tr>
+      <tr><td>4비트</td><td>16</td><td>15</td></tr>
+      <tr><td>8비트 (1바이트)</td><td>256</td><td>255</td></tr>
+      <tr><td>16비트</td><td>65,536</td><td>65,535</td></tr>
+      <tr><td>32비트</td><td>약 43억</td><td>4,294,967,295</td></tr>
+     </tbody>
+    </table>
+    <p class="small muted">1KB = 1024바이트(2<sup>10</sup>)예요. 컴퓨터에서는 1000 대신 2의 거듭제곱을 자주 써요.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 자리값 -->
+<section class="slide" aria-label="자리값">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>비트</div>
+  <h2>자리값: 10진수와 2진수는 같은 원리</h2>
+  <div class="grid2">
+   <div>
+    <h3>10진수 2026</h3>
+    <div class="place">
+     <span class="h">자리값</span><span class="w">1000</span><span class="w">100</span><span class="w">10</span><span class="w">1</span>
+     <span class="h">숫자</span><span class="d">2</span><span class="d">0</span><span class="d">2</span><span class="d">6</span>
+    </div>
+    <p class="mono">2×1000 + 0×100 + 2×10 + 6×1 = 2026</p>
+   </div>
+   <div>
+    <h3>2진수 1101</h3>
+    <div class="place">
+     <span class="h">자리값</span><span class="w">8</span><span class="w">4</span><span class="w">2</span><span class="w">1</span>
+     <span class="h">숫자</span><span class="d">1</span><span class="d">1</span><span class="d">0</span><span class="d">1</span>
+    </div>
+    <p class="mono">1×8 + 1×4 + 0×2 + 1×1 = 13</p>
+   </div>
+  </div>
+  <div class="call"><strong>핵심</strong>10진수는 자리가 하나 올라갈 때마다 ×10, 2진수는 ×2예요. 그래서 2진수에서는 0과 1 두 숫자만 써요. 쓸 때는 <code>1101<sub>(2)</sub></code>처럼 밑을 붙여 구분해요.</div>
+ </div>
+</section>
+
+<!-- 5 비트 토글 -->
+<section class="slide" aria-label="비트 켜고 끄기">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>비트</div>
+  <h2>8비트를 직접 켜고 꺼 보기</h2>
+  <p>칸을 누르면 0과 1이 바뀌어요. 위의 숫자는 그 자리의 값이에요. 켜진 자리의 값을 모두 더하면 10진수가 돼요.</p>
+  <div id="bits1"></div>
+  <div class="call tip"><strong>해 보기</strong>① 13을 만들어 보세요. ② 모든 칸을 켜면 얼마인가요? ③ 맨 오른쪽 칸이 켜진 수는 모두 홀수일까요?</div>
+ </div>
+</section>
+
+<!-- 6 10 → 2 나눗셈 -->
+<section class="slide" aria-label="10진수를 2진수로 바꾸기">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>진법 변환</div>
+  <h2>10진수 → 2진수: 2로 나누고 나머지를 거꾸로</h2>
+  <div class="grid2">
+   <div class="stepper">
+    <div class="stage">
+     <div class="step div">13 ÷ 2 = 6 … <b>1</b></div>
+     <div class="step div">6 ÷ 2 = 3 … <b>0</b></div>
+     <div class="step div">3 ÷ 2 = 1 … <b>1</b></div>
+     <div class="step div">1 ÷ 2 = 0 … <b>1</b> &nbsp;← 몫이 0이면 멈춤</div>
+     <div class="step div">아래에서 위로 읽기 → <b>1101</b><sub>(2)</sub></div>
+    </div>
+   </div>
+   <div>
+    <div class="call"><strong>왜 거꾸로 읽을까?</strong>처음 나온 나머지는 '2로 나눈 나머지', 즉 1의 자리예요. 나눌 때마다 한 자리씩 위로 올라가니까 마지막 나머지가 가장 높은 자리예요.</div>
+    <div class="call tip"><strong>다른 방법: 큰 자리값부터 빼기</strong>13 = 8 + 4 + 1 → 8, 4, 1 자리에 1 → <code class="mono">1101</code>. 작은 수는 이 방법이 더 빨라요.</div>
+    <div class="call"><strong>파이썬 미리 보기</strong>나눗셈 반복은 8차시 <code>while</code>로 직접 구현해요. 오늘은 <code>//</code>(몫)과 <code>%</code>(나머지)만 기억하세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 2진수 변환">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>2진수 ↔ 10진수</div>
+  <h2>빈칸을 채워 보세요</h2>
+  <p class="muted">2진수는 앞의 0을 빼고 쓰세요. 앞 장의 비트 토글로 검산해 봐도 좋아요.</p>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>10진수</th><th>2진수</th></tr></thead>
+     <tbody>
+      <tr><td class="mono">5</td><td><input class="fill w9" data-a="101" aria-label="5의 2진수"></td></tr>
+      <tr><td class="mono">10</td><td><input class="fill w9" data-a="1010" aria-label="10의 2진수"></td></tr>
+      <tr><td class="mono">100</td><td><input class="fill w9" data-a="1100100" aria-label="100의 2진수"></td></tr>
+      <tr><td><input class="fill" data-a="15" aria-label="1111의 10진수"></td><td class="mono">1111</td></tr>
+      <tr><td><input class="fill" data-a="32" aria-label="100000의 10진수"></td><td class="mono">100000</td></tr>
+      <tr><td><input class="fill" data-a="170" aria-label="10101010의 10진수"></td><td class="mono">10101010</td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>규칙 찾기</strong><code class="mono">1</code>, <code class="mono">10</code>, <code class="mono">100</code>, <code class="mono">1000</code>은 10진수로 각각 얼마인가요? 2진수 뒤에 0을 하나 붙이면 값은 어떻게 될까요?</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p>1, 2, 4, 8이에요. 2진수 뒤에 0을 붙이면 <strong>2배</strong>가 돼요. 10진수 뒤에 0을 붙이면 10배가 되는 것과 같아요. 6차시의 비트 연산 <code>&lt;&lt;</code>가 바로 이 일을 해요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 8진수 16진수 -->
+<section class="slide" aria-label="8진수와 16진수">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>진법 변환</div>
+  <h2>8진수와 16진수: 2진수를 짧게 쓰는 방법</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>16진수 숫자 16개</h3>
+    <div class="scroll">
+     <table>
+      <thead><tr><th>10진</th><th>0~9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th></tr></thead>
+      <tbody><tr><td>16진</td><td class="mono">0~9</td><td class="mono">A</td><td class="mono">B</td><td class="mono">C</td><td class="mono">D</td><td class="mono">E</td><td class="mono">F</td></tr></tbody>
+     </table>
+    </div>
+    <p>8 = 2<sup>3</sup>이라 <strong>2진수 3자리 = 8진수 1자리</strong>, 16 = 2<sup>4</sup>라 <strong>2진수 4자리 = 16진수 1자리</strong>예요.</p>
+   </div>
+   <div>
+    <div class="call"><strong>어디에 쓰일까?</strong>색상 <code class="mono">#FF8800</code>은 빨강 FF(255), 초록 88(136), 파랑 00(0)이에요. 메모리 주소, 파일 내용, 4차시의 유니코드 번호 <code class="mono">U+AC00</code>도 16진수예요.</div>
+    <div class="call tip"><strong>1바이트 = 16진수 2자리</strong>8비트를 4비트씩 나누면 16진수 두 자리예요. 그래서 바이트를 볼 때는 거의 항상 16진수로 써요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 묶기 stepper -->
+<section class="slide" aria-label="2진수를 묶어 8진수와 16진수로">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>진법 변환</div>
+  <h2>오른쪽부터 묶으면 끝: 10110110<sub>(2)</sub></h2>
+  <div class="grid2">
+   <div class="stepper">
+    <h3>16진수로 (4자리씩)</h3>
+    <div class="stage">
+     <div class="step grp"><span>1011</span><span>0110</span></div>
+     <div class="step grp"><span>8+2+1 = 11</span><span>4+2 = 6</span></div>
+     <div class="step grp"><span>B</span><span>6</span> → <b>B6</b><sub>(16)</sub></div>
+    </div>
+   </div>
+   <div class="stepper">
+    <h3>8진수로 (3자리씩, 모자라면 앞에 0)</h3>
+    <div class="stage">
+     <div class="step grp"><span>010</span><span>110</span><span>110</span></div>
+     <div class="step grp"><span>2</span><span>6</span><span>6</span> → <b>266</b><sub>(8)</sub></div>
+     <div class="step">검산: 2×64 + 6×8 + 6 = <b>182</b>, B6 = 11×16 + 6 = <b>182</b></div>
+    </div>
+   </div>
+  </div>
+  <div class="call warn"><strong>반드시 오른쪽부터</strong>왼쪽부터 묶으면 자리값이 어긋나요. 모자란 칸은 맨 왼쪽에 0을 채워요.</div>
+ </div>
+</section>
+
+<!-- 10 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 진법 변환표">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>진법 변환표</div>
+  <h2>한 줄은 모두 같은 수예요. 빈칸을 채우세요</h2>
+  <p class="muted">16진수의 A~F는 대문자 소문자 모두 맞게 채점해요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>2진수</th><th>8진수</th><th>10진수</th><th>16진수</th></tr></thead>
+    <tbody>
+     <tr><td class="mono">1111</td><td><input class="fill" data-a="17" aria-label="1111의 8진수"></td><td class="mono">15</td><td><input class="fill" data-a="f" aria-label="1111의 16진수"></td></tr>
+     <tr><td class="mono">101010</td><td><input class="fill" data-a="52" aria-label="101010의 8진수"></td><td><input class="fill" data-a="42" aria-label="101010의 10진수"></td><td class="mono">2A</td></tr>
+     <tr><td><input class="fill w9" data-a="11111111" aria-label="255의 2진수"></td><td class="mono">377</td><td class="mono">255</td><td><input class="fill" data-a="ff" aria-label="255의 16진수"></td></tr>
+     <tr><td><input class="fill w9" data-a="1000000" aria-label="64의 2진수"></td><td class="mono">100</td><td><input class="fill" data-a="64" aria-label="64의 10진수"></td><td class="mono">40</td></tr>
+     <tr><td><input class="fill w9" data-a="11001010" aria-label="CA의 2진수"></td><td><input class="fill" data-a="312" aria-label="CA의 8진수"></td><td><input class="fill" data-a="202" aria-label="CA의 10진수"></td><td class="mono">CA</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 11 파이썬 진법 함수 -->
+<section class="slide" aria-label="파이썬으로 진법 바꾸기">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>파이썬</div>
+  <h2>파이썬으로 진법 바꾸기</h2>
+  <div class="grid2">
+   <div>
+    <h3>10진수 → 다른 진법 (결과는 문자열)</h3>
+<pre class="code">bin(<span class="n">13</span>)      <span class="c"># '0b1101'</span>
+oct(<span class="n">13</span>)      <span class="c"># '0o15'</span>
+hex(<span class="n">255</span>)     <span class="c"># '0xff'</span>
+bin(<span class="n">13</span>)[<span class="n">2</span>:]  <span class="c"># '1101'  앞의 0b 떼기</span>
+<span class="s">f"{13:08b}"</span>  <span class="c"># '00001101'  8자리 맞추기</span>
+<span class="s">f"{255:X}"</span>   <span class="c"># 'FF'  대문자 16진수</span></pre>
+   </div>
+   <div>
+    <h3>다른 진법 → 10진수 (결과는 정수)</h3>
+<pre class="code"><span class="f">int</span>(<span class="s">"1101"</span>, <span class="n">2</span>)   <span class="c"># 13</span>
+<span class="f">int</span>(<span class="s">"ff"</span>, <span class="n">16</span>)    <span class="c"># 255</span>
+<span class="f">int</span>(<span class="s">"z"</span>, <span class="n">36</span>)     <span class="c"># 35  2~36진법까지</span>
+<span class="n">0b1101</span>           <span class="c"># 13  코드에 바로 쓰기</span>
+<span class="n">0o15</span>, <span class="n">0xff</span>       <span class="c"># 13, 255</span></pre>
+    <div class="call warn"><strong>자료형 주의</strong><code>bin</code> · <code>hex</code>의 결과는 <strong>문자열</strong>이라 계산할 수 없어요. 계산은 <code>int</code>로 바꾼 뒤에 하세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 코드 결과 예측">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>결과 예측</div>
+  <h2>print 했을 때 무엇이 나올까요?</h2>
+  <p class="muted">화면에 보이는 그대로 쓰세요. 문자열은 따옴표 없이 나와요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>출력</th></tr></thead>
+    <tbody>
+     <tr><td><code>print(bin(10))</code></td><td><input class="fill w9" data-a="0b1010" data-exact="1" aria-label="1번"></td></tr>
+     <tr><td><code>print(hex(255))</code></td><td><input class="fill w9" data-a="0xff" data-exact="1" aria-label="2번"></td></tr>
+     <tr><td><code>print(int("101", 2))</code></td><td><input class="fill w9" data-a="5" data-exact="1" aria-label="3번"></td></tr>
+     <tr><td><code>print(int("17", 8))</code></td><td><input class="fill w9" data-a="15" data-exact="1" aria-label="4번"></td></tr>
+     <tr><td><code>print(0x10 + 0b10)</code></td><td><input class="fill w9" data-a="18" data-exact="1" aria-label="5번"></td></tr>
+     <tr><td><code>print(f"{5:08b}")</code></td><td><input class="fill w9" data-a="00000101" data-exact="1" aria-label="6번"></td></tr>
+     <tr><td><code>print(bin(6)[2:])</code></td><td><input class="fill w9" data-a="110" data-exact="1" aria-label="7번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 13 예시 프로그래밍 -->
+<section class="slide" aria-label="예시 프로그래밍: 진법 변환기">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>입력한 수를 네 가지 진법으로 출력하기</h2>
+  <p>정수 하나를 입력받아 2진, 8진, 16진, 8비트 2진으로 출력하고, 다시 10진수로 되돌려요.</p>
+  <div id="run1"></div>
+  <div class="call"><strong>짝과 함께 30초</strong>입력이 <code class="mono">300</code>이면 다섯째 줄은 8자리로 잘릴까요? 직접 비트 수를 세어 보세요.</div>
+ </div>
+</section>
+
+<!-- 14 백준 전략 -->
+<section class="slide" aria-label="진법 문제 풀이 전략">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>진법 문제, 이렇게 접근해요</h2>
+  <div class="grid2">
+   <div>
+    <h3>B진법 → 10진수: <code>int</code>가 다 해 준다</h3>
+<pre class="code"><span class="c"># 백준 2745 · 입력: ZZZZZ 36</span>
+N, B = input().split()
+print(<span class="f">int</span>(N, <span class="f">int</span>(B)))</pre>
+    <h3>2진수 → 8진수: 10진수를 거쳐 가기</h3>
+<pre class="code"><span class="c"># 백준 1373</span>
+n = <span class="f">int</span>(input(), <span class="n">2</span>)
+print(oct(n)[<span class="n">2</span>:])</pre>
+   </div>
+   <div>
+    <div class="call"><strong>막히면 '10진수를 거쳐 간다'</strong>어떤 진법끼리 바꾸든 <code>int(x, 밑)</code>으로 10진수를 만든 뒤 <code>bin</code> · <code>oct</code> · <code>hex</code>로 내보내면 돼요.</div>
+    <div class="call warn"><strong>앞의 0b · 0o · 0x 떼기</strong>백준 출력에는 접두어가 없어요. <code>[2:]</code>로 앞의 두 글자를 잘라요.</div>
+    <div class="call tip"><strong>10진수 → B진법 (백준 11005)</strong><code>bin</code>처럼 바로 해 주는 함수가 없어요. 오늘 손으로 한 '나누고 나머지를 거꾸로'를 8차시 <code>while</code>로 구현해요. 도전해 볼 사람은 미리 시도해 보세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">문제 이름을 누르면 acmicpc.net 문제 페이지가 열려요. 수업 시간에는 <strong>기본</strong>을 모두 풀고, 남은 시간에 <strong>응용</strong>으로 넘어가세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 16 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>비트 · 바이트</h3>1바이트 = 8비트 = 256가지<br>n비트 → 2<sup>n</sup>가지</div>
+   <div><h3>10 → 2</h3>2로 나누고 나머지를 아래에서 위로<br>2 → 10은 자리값의 합</div>
+   <div><h3>8 · 16진수</h3>2진수를 오른쪽부터 3자리 · 4자리씩 묶기</div>
+   <div><h3>파이썬</h3><code>bin</code> <code>oct</code> <code>hex</code> → 문자열<br><code>int("ff", 16)</code> → 정수</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 3차시 수의 표현과 자료형</strong>8비트로는 0~255만 쓸 수 있었죠. 그럼 음수는? 소수는? 컴퓨터가 <code>-5</code>와 <code>0.1</code>을 저장하는 방법을 배워요.</div>
+  <div class="call tip"><strong>과제</strong>내 생일(월, 일)을 2진수 · 16진수로 바꿔 오고, 백준 '응용' 문제 중 2개 이상 맞히기.</div>
+ </div>
+</section>
+
+<!-- 17 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 5장: 8비트 토글 */
+PY.bits('#bits1', { n: 8, value: 0 });
+
+/* 13장: 진법 변환기 실행 따라가기 */
+PY.runner('#run1', {
+  code: ['n = int(input())','print(bin(n)[2:])','print(oct(n)[2:])','print(hex(n)[2:].upper())','print(f"{n:08b}")','print(int("101101", 2))'],
+  input: '45',
+  steps: [[0,'n = 45 (int)',null],[1,null,'101101'],[2,null,'55'],[3,null,'2D'],[4,null,'00101101'],[5,null,'45']]
+});
+
+/* 15장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[2745,'진법 변환','B진법 → 10진법 · int(N, B)'],[1550,'16진수','int(x, 16) 한 줄'],[10829,'이진수 변환','bin()[2:] · 아주 큰 수도 그대로'],[1373,'2진수 8진수','10진수를 거쳐 oct()']]],
+ ['응용','var(--org)',[[1212,'8진수 2진수','입력이 0일 때도 확인'],[2998,'8진수','1373번과 같은 원리'],[11816,'8진수 10진수 16진수','앞 글자 0, 0x로 진법 구분']]],
+ ['도전','var(--pur)',[[11005,'진법 변환 2','10 → B진법 · 나눗셈 반복 (8차시 예고)'],[3460,'이진수','1인 자리 위치 찾기 · 반복문 필요']]]
+]);
+
+/* 17장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인과 내 기록</title>
+<meta name="claude:search" content="파이썬 기초 교안 사이트의 로그인, 회원가입, 내 기록 페이지입니다. 학생은 이름과 학번으로 가입하고, 차시별 손으로 채우기와 확인 문제 점수 기록, 백준 아이디를 확인하고 고칠 수 있습니다.">
+<link rel="stylesheet" href="assets/common.css">
+</head>
+<body data-root="">
+<main class="page">
+ <div class="topbar"><a href="index.html">← 차시 목록</a><span id="who" class="muted"></span></div>
+ <div id="app"><p class="muted">불러오는 중…</p></div>
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/common.js"></script>
+<script>
+{
+const { $, $$, esc } = PY;
+const app = $('#app');
+const next = new URLSearchParams(location.search).get('next');
+const title = id => (LESSONS.find(l => l[0] === id) || [id, id + '차시'])[1];
+const fmt = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+const authView = c => {
+  app.innerHTML = `<h1 style="font-size:clamp(30px,5vw,44px)">로그인</h1>
+   <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="in">로그인</button><button role="tab" aria-selected="false" data-t="up">처음이에요 (가입)</button></div>
+   <form class="form" id="f">
+    <label data-up hidden>이름<input id="name" autocomplete="name"></label>
+    <label data-up hidden>학번<input id="sno" inputmode="numeric"></label>
+    <label>이메일<input id="email" type="email" autocomplete="email" required></label>
+    <label>비밀번호 (6자 이상)<input id="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button class="btn" id="go">로그인</button>
+    <span class="msg" id="msg" aria-live="polite"></span>
+   </form>`;
+  let mode = 'in';
+  $$('.tabs button').forEach(b => b.onclick = () => {
+    mode = b.dataset.t;
+    $$('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+    $$('[data-up]').forEach(x => x.hidden = mode !== 'up');
+    $('#go').textContent = mode === 'up' ? '가입하기' : '로그인';
+    $('#pw').autocomplete = mode === 'up' ? 'new-password' : 'current-password';
+  });
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('#msg'), email = $('#email').value.trim(), password = $('#pw').value;
+    m.className = 'msg'; m.textContent = '잠시만요…';
+    if (mode === 'up') {
+      const name = $('#name').value.trim();
+      if (!name) { m.className = 'msg no'; m.textContent = '이름을 적어 주세요.'; return; }
+      const { data, error } = await c.auth.signUp({ email, password, options: { data: { name, student_no: $('#sno').value.trim() } } });
+      if (error) { m.className = 'msg no'; m.textContent = '가입하지 못했어요: ' + error.message; return; }
+      if (!data.session) { m.className = 'msg ok'; m.textContent = '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인하세요.'; return; }
+    } else {
+      const { error } = await c.auth.signInWithPassword({ email, password });
+      if (error) { m.className = 'msg no'; m.textContent = '이메일이나 비밀번호가 맞지 않아요.'; return; }
+    }
+    location.href = next && next.startsWith(location.origin) ? next : 'login.html';
+  };
+};
+
+const meView = async (c, u) => {
+  $('#who').textContent = u.role === 'teacher' ? '교사 계정' : '학생 계정';
+  const { data: subs } = await c.from('submissions').select('lesson,kind,activity,score,total,created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(300);
+  const best = {};
+  (subs || []).filter(s => s.kind === 'quiz').forEach(s => { if (!best[s.lesson] || s.score > best[s.lesson].score) best[s.lesson] = s; });
+  app.innerHTML = `<h1 style="font-size:clamp(30px,5vw,44px)">${esc(u.name || '내')} 님의 기록</h1>
+   <div class="row">${u.role === 'teacher' ? '<a class="btn" href="teacher.html">교사 화면 열기</a>' : ''}<button class="btn ghost" id="out">로그아웃</button></div>
+   <div class="grid2">
+    <div class="box">
+     <h3>확인 문제 최고 점수</h3>
+     ${Object.keys(best).length ? `<table><thead><tr><th>차시</th><th>점수</th></tr></thead><tbody>${Object.keys(best).sort().map(l => `<tr><td>${esc(l)} ${esc(title(l))}</td><td class="mono">${best[l].score} / ${best[l].total}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">아직 제출한 확인 문제가 없어요.</p>'}
+    </div>
+    <form class="box form" id="pf" style="max-width:none">
+     <h3>내 정보</h3>
+     <label>이름<input id="name" value="${esc(u.name || '')}"></label>
+     <label>학번<input id="sno" value="${esc(u.student_no || '')}"></label>
+     <label>백준 아이디<input id="boj" value="${esc(u.boj_id || '')}" autocomplete="off"></label>
+     <div class="row"><button class="btn">저장</button><span class="msg" id="pm" aria-live="polite"></span></div>
+    </form>
+   </div>
+   <h3 style="margin-top:24px">최근 활동</h3>
+   <div class="scroll">${(subs || []).length ? `<table><thead><tr><th>시간</th><th>차시</th><th>활동</th><th>점수</th></tr></thead><tbody>${subs.slice(0, 60).map(s => `<tr><td>${fmt(s.created_at)}</td><td>${esc(s.lesson)}</td><td>${esc(s.activity)}</td><td class="mono">${s.score} / ${s.total}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">손으로 채우기에서 채점하기를 누르면 여기에 기록돼요.</p>'}</div>`;
+  $('#out').onclick = async () => { await c.auth.signOut(); location.href = 'index.html'; };
+  $('#pf').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await c.from('profiles').update({ name: $('#name').value.trim(), student_no: $('#sno').value.trim(), boj_id: $('#boj').value.trim() }).eq('id', u.id);
+    const m = $('#pm'); m.className = 'msg ' + (error ? 'no' : 'ok'); m.textContent = error ? '저장하지 못했어요.' : '저장했어요.';
+  };
+};
+
+(async () => {
+  const c = await PY.db;
+  if (!c) { app.innerHTML = '<div class="box"><h3>아직 DB가 연결되지 않았어요</h3><p><code>assets/config.js</code>에 Supabase 주소와 anon 키를 넣으면 로그인을 쓸 수 있어요. 자세한 방법은 저장소의 README를 보세요.</p></div>'; return; }
+  const u = await PY.me;
+  if (u && next && next.startsWith(location.origin)) { location.href = next; return; }
+  u ? meView(c, u) : authView(c);
+})();
+}
+</script>
+</body>
+</html>

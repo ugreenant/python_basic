@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교사 화면</title>
+<meta name="claude:search" content="파이썬 기초 교안 사이트의 교사용 관리 페이지입니다. 학생별 차시 확인 문제 점수를 표로 보고, 학생 한 명의 활동 기록을 살펴보며, 확인 문제와 정답을 고치고, 교사 권한을 지정합니다. 성적 관리와 문제 은행 관리 화면입니다.">
+<link rel="stylesheet" href="assets/common.css">
+<style>
+.qi{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;background:var(--card)}
+.qi .form{max-width:none}
+.qi textarea{width:100%;min-height:64px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font:15px/1.5 "JetBrains Mono",monospace}
+.qi .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.sel{padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px}
+.stu{border:0;background:none;color:var(--pur);font-weight:700;padding:0;min-height:0;text-align:left}
+</style>
+</head>
+<body data-root="">
+<main class="page">
+ <div class="topbar"><a href="index.html">← 차시 목록</a><a href="login.html" id="who">내 계정</a></div>
+ <h1 style="font-size:clamp(30px,5vw,44px)">교사 화면</h1>
+ <div class="tabs" role="tablist" id="tabs" hidden>
+  <button role="tab" aria-selected="true" data-t="grid">성적 현황</button>
+  <button role="tab" aria-selected="false" data-t="stu">학생 기록</button>
+  <button role="tab" aria-selected="false" data-t="quiz">문제 관리</button>
+  <button role="tab" aria-selected="false" data-t="users">사용자 관리</button>
+ </div>
+ <div id="app"><p class="muted">불러오는 중…</p></div>
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/common.js"></script>
+<script>
+{
+const { $, $$, esc } = PY;
+const app = $('#app');
+const title = id => (LESSONS.find(l => l[0] === id) || [id, id + '차시'])[1];
+const fmt = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+let c, P = [], S = [], tab = 'grid', pick = '', qLesson = '01';
+
+const load = async () => {
+  const [p, s] = await Promise.all([
+    c.from('profiles').select('*').order('student_no', { nullsFirst: false }),
+    c.from('submissions').select('*').order('created_at', { ascending: false }).limit(5000)
+  ]);
+  P = p.data || []; S = s.data || [];
+};
+
+/* 성적 현황: 학생 × 차시 확인 문제 최고 점수 */
+const gridView = () => {
+  const studs = P.filter(p => p.role === 'student');
+  const ls = [...new Set(S.map(s => s.lesson))].sort();
+  const best = {}, fills = {};
+  S.forEach(s => {
+    const k = s.user_id + '|' + s.lesson;
+    if (s.kind === 'quiz') { if (!best[k] || s.score > best[k].score) best[k] = s; }
+    else fills[s.user_id] = (fills[s.user_id] || 0) + 1;
+  });
+  const cell = (u, l) => { const b = best[u + '|' + l]; if (!b) return ''; const r = b.score / b.total; return `<span class="${r >= .8 ? 'hi' : r < .5 ? 'lo' : ''}">${b.score}/${b.total}</span>`; };
+  const csv = [['학번','이름','백준',...ls.map(l => l + '차시'),'활동 수'], ...studs.map(u => [u.student_no || '', u.name, u.boj_id || '', ...ls.map(l => { const b = best[u.id + '|' + l]; return b ? `${b.score}/${b.total}` : ''; }), fills[u.id] || 0])]
+    .map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+  app.innerHTML = `<p class="muted">확인 문제는 학생이 여러 번 제출한 것 중 가장 높은 점수예요. 활동 수는 손으로 채우기 채점 횟수예요.</p>
+   <div class="row"><button class="btn ghost" id="csv">CSV로 복사</button><span class="msg" id="cm"></span></div>
+   ${studs.length ? `<div class="scroll"><table class="mx"><thead><tr><th>학생</th><th>학번</th>${ls.map(l => `<th title="${esc(title(l))}">${esc(l)}</th>`).join('')}<th>활동 수</th></tr></thead><tbody>
+   ${studs.map(u => `<tr><td><button class="stu" data-u="${u.id}">${esc(u.name || '(이름 없음)')}</button></td><td>${esc(u.student_no || '')}</td>${ls.map(l => `<td class="mono">${cell(u.id, l)}</td>`).join('')}<td class="mono">${fills[u.id] || 0}</td></tr>`).join('')}
+   </tbody></table></div>` : '<p>아직 가입한 학생이 없어요.</p>'}`;
+  $('#csv').onclick = async () => { try { await navigator.clipboard.writeText(csv); $('#cm').textContent = '복사했어요. 스프레드시트에 붙여 넣으세요.'; } catch (e) { $('#cm').textContent = '복사가 막혀 있어요.'; } };
+  $$('.stu').forEach(b => b.onclick = () => { pick = b.dataset.u; show('stu'); });
+};
+
+/* 학생 기록 */
+const stuView = () => {
+  const studs = P.filter(p => p.role === 'student');
+  if (!pick && studs[0]) pick = studs[0].id;
+  const u = P.find(p => p.id === pick);
+  const mine = S.filter(s => s.user_id === pick);
+  app.innerHTML = `<label class="row">학생 <select class="sel" id="ps">${studs.map(s => `<option value="${s.id}" ${s.id === pick ? 'selected' : ''}>${esc((s.student_no ? s.student_no + ' ' : '') + s.name)}</option>`).join('')}</select></label>
+   ${u ? `<p class="muted">백준 아이디: ${u.boj_id ? `<a href="https://www.acmicpc.net/user/${encodeURIComponent(u.boj_id)}" target="_blank" rel="noopener">${esc(u.boj_id)}</a>` : '없음'}</p>` : ''}
+   ${mine.length ? `<div class="scroll"><table><thead><tr><th>시간</th><th>차시</th><th>활동</th><th>점수</th><th>답</th></tr></thead><tbody>
+   ${mine.map(s => `<tr><td>${fmt(s.created_at)}</td><td>${esc(s.lesson)}</td><td>${esc(s.activity)}</td><td class="mono">${s.score}/${s.total}</td><td class="mono small">${esc(s.kind === 'quiz' ? Object.entries(s.answers?.given || {}).map(([k, v]) => `${k}:${v}${s.answers?.result?.[k] ? '✓' : '✗'}`).join('  ') : (s.answers || []).join(' | ')).slice(0, 200)}</td></tr>`).join('')}
+   </tbody></table></div>` : '<p class="muted">기록이 없어요.</p>'}`;
+  const ps = $('#ps'); if (ps) ps.onchange = () => { pick = ps.value; stuView(); };
+};
+
+/* 문제 관리 */
+const quizView = async () => {
+  const { data } = await c.from('quiz_items').select('*').eq('lesson', qLesson).order('q_no');
+  const items = data || [];
+  const card = (q, isNew) => `<form class="qi" data-no="${q.q_no}">
+    <div class="row" style="margin:0"><strong>${isNew ? '새 문제' : q.q_no + '번'}</strong>${isNew ? `<label>번호 <input class="sel" name="q_no" type="number" min="1" value="${q.q_no}" style="width:5em"></label>` : ''}</div>
+    <label class="form" style="max-width:none">문제<textarea name="question">${esc(q.question || '')}</textarea></label>
+    <div class="two">
+     <label class="form">보기 (한 줄에 하나, 주관식이면 비움)<textarea name="options">${esc((q.options || []).join('\n'))}</textarea></label>
+     <label class="form">정답 (한 줄에 하나. 객관식은 보기 번호 1, 2 …)<textarea name="answers">${esc((q.answers || []).join('\n'))}</textarea></label>
+    </div>
+    <label class="form" style="max-width:none">해설<textarea name="explain">${esc(q.explain || '')}</textarea></label>
+    <div class="row" style="margin:0"><button class="btn">${isNew ? '추가' : '저장'}</button>${isNew ? '' : '<button type="button" class="btn ghost" data-del>삭제</button>'}<span class="msg" aria-live="polite"></span></div>
+   </form>`;
+  app.innerHTML = `<label class="row">차시 <select class="sel" id="ql">${LESSONS.map(l => `<option value="${l[0]}" ${l[0] === qLesson ? 'selected' : ''}>${l[0]} ${esc(l[1])}</option>`).join('')}</select></label>
+   <p class="muted">학생은 문제와 보기만 볼 수 있어요. 주관식 답은 앞뒤 공백과 대소문자를 무시하고 비교해요.</p>
+   ${items.map(q => card(q)).join('')}${card({ q_no: (items.at(-1)?.q_no || 0) + 1 }, true)}`;
+  $('#ql').onchange = () => { qLesson = $('#ql').value; quizView(); };
+  const lines = v => v.split('\n').map(x => x.trim()).filter(Boolean);
+  $$('.qi').forEach(f => {
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const E = f.elements, m = $('.msg', f), opts = lines(E.options.value);
+      const row = { lesson: qLesson, q_no: +(E.q_no ? E.q_no.value : f.dataset.no), question: E.question.value.trim(), options: opts.length ? opts : null, answers: lines(E.answers.value), explain: E.explain.value.trim() || null };
+      if (!row.question || !row.answers.length) { m.className = 'msg no'; m.textContent = '문제와 정답을 적어 주세요.'; return; }
+      const { error } = await c.from('quiz_items').upsert(row);
+      m.className = 'msg ' + (error ? 'no' : 'ok'); m.textContent = error ? '저장하지 못했어요: ' + error.message : '저장했어요.';
+      if (!error && E.q_no) quizView();
+    };
+    const d = $('[data-del]', f);
+    if (d) {
+      let armed = false;
+      d.onclick = async () => {
+        if (!armed) { armed = true; d.textContent = '한 번 더 누르면 삭제'; return; }
+        await c.from('quiz_items').delete().eq('lesson', qLesson).eq('q_no', +f.dataset.no);
+        quizView();
+      };
+    }
+  });
+};
+
+/* 사용자 관리 */
+const usersView = () => {
+  app.innerHTML = `<p class="muted">교사로 바꾼 사람은 모든 학생의 기록과 정답을 볼 수 있어요.</p>
+   <div class="scroll"><table><thead><tr><th>이름</th><th>학번</th><th>백준</th><th>가입</th><th>역할</th></tr></thead><tbody>
+   ${P.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.student_no || '')}</td><td>${esc(p.boj_id || '')}</td><td>${fmt(p.created_at)}</td>
+    <td><select class="sel" data-u="${p.id}"><option value="student" ${p.role === 'student' ? 'selected' : ''}>학생</option><option value="teacher" ${p.role === 'teacher' ? 'selected' : ''}>교사</option></select></td></tr>`).join('')}
+   </tbody></table></div><span class="msg" id="um" aria-live="polite"></span>`;
+  $$('select[data-u]').forEach(s => s.onchange = async () => {
+    const { error } = await c.rpc('set_role', { p_user: s.dataset.u, p_role: s.value });
+    $('#um').className = 'msg ' + (error ? 'no' : 'ok'); $('#um').textContent = error ? '바꾸지 못했어요.' : '역할을 바꿨어요.';
+    if (!error) P.find(p => p.id === s.dataset.u).role = s.value;
+  });
+};
+
+const views = { grid: gridView, stu: stuView, quiz: quizView, users: usersView };
+const show = t => { tab = t; $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); views[t](); };
+$$('#tabs button').forEach(b => b.onclick = async () => { if (b.dataset.t !== 'quiz') await load(); show(b.dataset.t); });
+
+(async () => {
+  c = await PY.db;
+  if (!c) { app.innerHTML = '<div class="box"><h3>아직 DB가 연결되지 않았어요</h3><p><code>assets/config.js</code>에 Supabase 주소와 anon 키를 넣어 주세요.</p></div>'; return; }
+  const u = await PY.me;
+  if (!u) { app.innerHTML = `<div class="box"><p>교사 계정으로 로그인해 주세요.</p><a class="btn" href="${esc(PY.loginUrl())}">로그인</a></div>`; return; }
+  if (u.role !== 'teacher') { app.innerHTML = '<div class="box"><p>교사 계정만 볼 수 있어요. 처음 교사 계정은 README의 안내대로 Supabase에서 지정해요.</p></div>'; return; }
+  $('#who').textContent = u.name + ' · 교사';
+  $('#tabs').hidden = false;
+  await load();
+  show('grid');
+})();
+}
+</script>
+</body>
+</html>
