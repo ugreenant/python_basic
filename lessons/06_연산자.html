@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6차시 연산자</title>
+<meta name="claude:search" content="파이썬 기초 6차시 '연산자' 수업용 슬라이드 덱입니다. 산술 연산자와 몫·나머지, 연산자 우선순위, 복합 대입, 비교·논리 연산자, 2진수와 이어지는 비트 연산(&, |, ^, ~, <<, >>)을 다룹니다. 두 수의 비트를 눌러 연산 결과를 보는 비트 계산기, 실행 따라가기, 손으로 채우기, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.ops td:first-child{font:600 18px "JetBrains Mono",monospace;color:var(--pur);white-space:nowrap}
+.prec{display:grid;gap:6px;margin:10px 0}
+.prec div{display:grid;grid-template-columns:2.2em 1fr;gap:10px;align-items:center;border-radius:10px;padding:8px 12px;background:var(--card)}
+.prec b{font:600 15px "JetBrains Mono",monospace;color:var(--mute)}
+.prec code{font-size:16px}
+.div{font:600 18px/1.4 "JetBrains Mono",monospace}
+.div b{color:var(--org)}
+.truth td,.truth th{text-align:center;font-family:"JetBrains Mono",monospace}
+.bc{display:grid;gap:8px;margin:10px 0}
+.bc .r{display:grid;grid-template-columns:4.2em repeat(8,minmax(0,1fr)) 4.5em;gap:5px;align-items:center}
+.bc .r>span:first-child{font:600 15px "JetBrains Mono",monospace;color:var(--mute)}
+.bc .r>span:last-child{font:600 20px "JetBrains Mono",monospace;text-align:right}
+.bc button.b{aspect-ratio:1;max-height:56px;border-radius:9px;border:2px solid var(--line);background:var(--bg);font:600 clamp(16px,3vw,24px) "JetBrains Mono",monospace;padding:0}
+.bc button.b[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+.bc .res span.b{display:grid;place-items:center;aspect-ratio:1;max-height:56px;border-radius:9px;font:600 clamp(16px,3vw,24px) "JetBrains Mono",monospace;border:2px solid var(--org)}
+.bc .res span.b.on{background:var(--org);color:#fff}
+.opsel{display:flex;flex-wrap:wrap;gap:6px}
+.opsel button{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-width:56px;min-height:44px;font:600 18px "JetBrains Mono",monospace}
+.opsel button[aria-pressed=true]{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 14%,var(--bg))}
+@media(max-width:600px){.bc .r{grid-template-columns:3em repeat(8,minmax(0,1fr)) 3.2em;gap:3px}}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="06">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 2단원 변수·입출력·연산</div>
+   <h1>6차시<br>연산자</h1>
+   <p class="sub">몫과 나머지로 시간을 나누고, 논리로 참과 거짓을 따지고, 비트를 직접 계산하기</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 8문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="몫과 나머지로 초를 시와 분으로 바꾸는 흐름">
+   <div><div class="lab">입력 · 초</div><div class="term">3725</div></div>
+   <div class="arrow">↓ 3725 // 3600 = 1 &nbsp;·&nbsp; 3725 % 3600 = 125</div>
+   <div><div class="lab">나머지 125초를 다시</div><div class="term">125 // 60 = 2 · 125 % 60 = 5</div></div>
+   <div class="arrow">↓ f-string으로 출력</div>
+   <div><div class="lab">출력</div><div class="term">1:02:05</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li><code>//</code> · <code>%</code> · <code>**</code>로 몫, 나머지, 거듭제곱을 계산하고 활용할 수 있다.</li>
+     <li>연산자 우선순위대로 식의 값을 구할 수 있다.</li>
+     <li>비교 · 논리 연산자로 조건을 <code>True</code> / <code>False</code>로 나타낼 수 있다.</li>
+     <li>비트 연산 <code>&amp;</code> <code>|</code> <code>^</code> <code>~</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code>의 결과를 2진수로 계산할 수 있다.</li>
+     <li>몫과 나머지로 시간 · 자릿수 문제를 풀 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · 산술·비교·논리·비트</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 계산기·예측</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>2차시의 2진수가 비트 연산으로, 3차시의 bool이 논리 연산으로, 4차시의 ASCII가 대소문자 비트 바꾸기로 다시 나와요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 산술 연산자 -->
+<section class="slide" aria-label="산술 연산자">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>산술</div>
+  <h2>산술 연산자 일곱 가지</h2>
+  <div class="grid2">
+   <div class="scroll">
+    <table class="ops">
+     <thead><tr><th>연산자</th><th>뜻</th><th>예</th><th>결과</th></tr></thead>
+     <tbody>
+      <tr><td>+</td><td>더하기</td><td class="mono">7 + 2</td><td class="mono">9</td></tr>
+      <tr><td>-</td><td>빼기</td><td class="mono">7 - 2</td><td class="mono">5</td></tr>
+      <tr><td>*</td><td>곱하기</td><td class="mono">7 * 2</td><td class="mono">14</td></tr>
+      <tr><td>/</td><td>나누기 (항상 float)</td><td class="mono">7 / 2</td><td class="mono">3.5</td></tr>
+      <tr><td>//</td><td>몫 (버림 나눗셈)</td><td class="mono">7 // 2</td><td class="mono">3</td></tr>
+      <tr><td>%</td><td>나머지</td><td class="mono">7 % 2</td><td class="mono">1</td></tr>
+      <tr><td>**</td><td>거듭제곱</td><td class="mono">7 ** 2</td><td class="mono">49</td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div>
+    <div class="call"><strong>몫과 나머지는 짝꿍</strong><code>a == (a // b) * b + a % b</code>가 항상 성립해요. <code>divmod(a, b)</code>는 둘을 한 번에 돌려줘요. <code>divmod(17, 5)</code> → <code>(3, 2)</code></div>
+    <div class="call tip"><strong>거듭제곱과 제곱근</strong><code>2 ** 10</code> = 1024, <code>9 ** 0.5</code> = 3.0. 지수에 0.5를 넣으면 제곱근이에요.</div>
+    <div class="call warn"><strong>0으로 나누기</strong><code>/</code>, <code>//</code>, <code>%</code> 모두 0으로 나누면 <code>ZeroDivisionError</code>가 나요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 몫과 나머지 stepper -->
+<section class="slide" aria-label="음수의 몫과 나머지">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>산술</div>
+  <h2>음수의 몫과 나머지: 파이썬은 '아래로' 내린다</h2>
+  <div class="grid2">
+   <div class="stepper">
+    <h3><code>-7 // 2</code>와 <code>-7 % 2</code></h3>
+    <div class="stage">
+     <div class="step div">-7 / 2 = -3.5</div>
+     <div class="step div">수직선에서 <b>아래(왼쪽)</b>로 내림 → -4</div>
+     <div class="step div">-7 // 2 = <b>-4</b></div>
+     <div class="step div">나머지 = -7 - (-4 × 2) = -7 + 8 = <b>1</b></div>
+     <div class="step div">검산: (-4) × 2 + 1 = -7 ✓</div>
+    </div>
+   </div>
+   <div>
+    <div class="call warn"><strong>C · Java와 다르다</strong>C에서는 -7 / 2가 0 쪽으로 버려 -3이고 나머지가 -1이에요. 파이썬은 내림이라 -4와 1이에요. 다른 언어로 옮길 때 자주 틀려요.</div>
+    <div class="call tip"><strong>나머지의 부호</strong>파이썬의 <code>a % b</code>는 항상 <code>b</code>와 부호가 같아요. 그래서 <code>% 7</code>은 언제나 0~6이라 요일 계산에 안전해요.</div>
+    <div class="call"><strong>올림 나눗셈</strong><code>-(-a // b)</code>는 a ÷ b를 올림한 값이에요. <code>-(-7 // 2)</code> = 4. 백준 '방학 숙제', '달팽이' 문제에 써요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 % 활용 -->
+<section class="slide" aria-label="나머지 연산 활용">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>산술</div>
+  <h2>나머지 <code>%</code>가 해결하는 네 가지</h2>
+  <div class="grid2">
+<pre class="code"><span class="c"># ① 짝수 · 홀수</span>
+n % <span class="n">2</span> == <span class="n">0</span>          <span class="c"># 짝수면 True</span>
+
+<span class="c"># ② 자릿수 꺼내기 (n = 1234)</span>
+n % <span class="n">10</span>                <span class="c"># 4   일의 자리</span>
+n // <span class="n">10</span> % <span class="n">10</span>          <span class="c"># 3   십의 자리</span>
+
+<span class="c"># ③ 시간 바꾸기 (t = 200초)</span>
+t // <span class="n">60</span>, t % <span class="n">60</span>        <span class="c"># 3분 20초</span>
+
+<span class="c"># ④ 돌고 도는 것 (오늘 0=월요일)</span>
+(<span class="n">0</span> + <span class="n">100</span>) % <span class="n">7</span>        <span class="c"># 2 → 100일 뒤는 수요일</span></pre>
+   <div>
+    <div class="call"><strong>공통점</strong>모두 '몇 개씩 묶고 남은 것'을 묻는 문제예요. 10개씩 묶으면 자릿수, 60개씩 묶으면 분과 초, 7개씩 묶으면 요일이에요.</div>
+    <div class="call tip"><strong>4차시와 연결: 알파벳 돌리기</strong><code>(ord(c) - 97 + 3) % 26 + 97</code>을 쓰면 'z' 다음이 다시 'a'로 돌아와요. 11차시 시저 암호의 핵심이에요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 산술 연산 결과">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>산술 연산</div>
+  <h2>결과를 예측해 보세요</h2>
+  <p class="muted">파이썬이 보여 주는 그대로 쓰세요. 실수는 <code>3.5</code>처럼 소수점을 붙여요.</p>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>코드</th><th>결과</th></tr></thead>
+     <tbody>
+      <tr><td><code>17 // 5</code></td><td><input class="fill" data-a="3" aria-label="1번"></td></tr>
+      <tr><td><code>17 % 5</code></td><td><input class="fill" data-a="2" aria-label="2번"></td></tr>
+      <tr><td><code>2 ** 10</code></td><td><input class="fill" data-a="1024" aria-label="3번"></td></tr>
+      <tr><td><code>-7 // 2</code></td><td><input class="fill" data-a="-4" aria-label="4번"></td></tr>
+      <tr><td><code>-7 % 2</code></td><td><input class="fill" data-a="1" aria-label="5번"></td></tr>
+      <tr><td><code>1234 // 10 % 10</code></td><td><input class="fill" data-a="3" aria-label="6번"></td></tr>
+      <tr><td><code>divmod(20, 6)</code></td><td><input class="fill w9" data-a="(3, 2)|(3,2)|3, 2|3 2" aria-label="7번"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>생각해 보기</strong>세 자리 수 n의 백의 자리를 꺼내는 식을 두 가지 이상 만들어 보세요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p><code>n // 100</code>, <code>n // 100 % 10</code>, <code>int(str(n)[0])</code> 모두 돼요. 마지막은 5차시의 형변환과 4차시의 인덱스를 섞은 방법이에요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 우선순위 -->
+<section class="slide" aria-label="연산자 우선순위">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>우선순위와 대입</div>
+  <h2>무엇부터 계산할까? 연산자 우선순위</h2>
+  <div class="grid2">
+   <div class="prec">
+    <div><b>1</b><span><code>( )</code> 괄호</span></div>
+    <div><b>2</b><span><code>**</code> 거듭제곱 <small class="muted">(오른쪽부터)</small></span></div>
+    <div><b>3</b><span><code>-x</code> 부호 · <code>~x</code> 비트 반전</span></div>
+    <div><b>4</b><span><code>*</code> <code>/</code> <code>//</code> <code>%</code></span></div>
+    <div><b>5</b><span><code>+</code> <code>-</code></span></div>
+    <div><b>6</b><span><code>&lt;&lt;</code> <code>&gt;&gt;</code> → <code>&amp;</code> → <code>^</code> → <code>|</code></span></div>
+    <div><b>7</b><span><code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></span></div>
+    <div><b>8</b><span><code>not</code> → <code>and</code> → <code>or</code></span></div>
+   </div>
+   <div>
+<pre class="code"><span class="n">2</span> + <span class="n">3</span> * <span class="n">4</span> ** <span class="n">2</span>   <span class="c"># 4**2=16 → 3*16=48 → 50</span>
+-<span class="n">2</span> ** <span class="n">2</span>          <span class="c"># -4   (2**2 먼저, 부호는 나중)</span>
+(-<span class="n">2</span>) ** <span class="n">2</span>        <span class="c"># 4</span>
+<span class="n">2</span> ** <span class="n">3</span> ** <span class="n">2</span>       <span class="c"># 512  (3**2=9 먼저, 2**9)</span>
+<span class="n">10</span> - <span class="n">4</span> - <span class="n">3</span>       <span class="c"># 3    (왼쪽부터)</span></pre>
+    <div class="call tip"><strong>헷갈리면 괄호</strong>우선순위를 다 외우지 않아도 돼요. 읽는 사람을 위해 괄호를 쓰는 것이 좋은 코드예요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 복합 대입 runner -->
+<section class="slide" aria-label="복합 대입 연산자">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>우선순위와 대입</div>
+  <h2>복합 대입: <code>x += 5</code>는 <code>x = x + 5</code></h2>
+  <p>모든 산술 연산자 뒤에 <code>=</code>를 붙일 수 있어요. 한 줄씩 실행하며 x가 어떻게 바뀌는지 보세요.</p>
+  <div id="run1"></div>
+  <div class="call warn"><strong>파이썬에는 ++가 없다</strong>C의 <code>x++</code> 대신 <code>x += 1</code>을 써요. 8차시 while 반복에서 정말 많이 써요.</div>
+ </div>
+</section>
+
+<!-- 9 비교 연산자 -->
+<section class="slide" aria-label="비교 연산자">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>비교와 논리</div>
+  <h2>비교 연산자: 결과는 언제나 bool</h2>
+  <div class="grid2">
+<pre class="code"><span class="n">3</span> == <span class="n">3</span>          <span class="c"># True   같다</span>
+<span class="n">3</span> != <span class="n">4</span>          <span class="c"># True   다르다</span>
+<span class="n">10</span> == <span class="n">10.0</span>      <span class="c"># True   int와 float도 값으로 비교</span>
+x = <span class="n">7</span>
+<span class="n">1</span> &lt;= x &lt; <span class="n">10</span>     <span class="c"># True   수학처럼 이어 쓰기</span>
+<span class="s">'a'</span> &lt; <span class="s">'b'</span>       <span class="c"># True   ASCII 번호 비교 (97 &lt; 98)</span>
+<span class="s">'a'</span> &lt; <span class="s">'B'</span>       <span class="c"># False  97 &lt; 66 이 아님</span>
+<span class="s">"apple"</span> &lt; <span class="s">"banana"</span>  <span class="c"># True   첫 글자부터 차례로</span></pre>
+   <div>
+    <div class="call warn"><strong>= 와 ==</strong><code>=</code>는 대입, <code>==</code>는 비교예요. 7차시 if 문에서 <code>if x = 3:</code>이라고 쓰면 SyntaxError가 나요.</div>
+    <div class="call tip"><strong>이어 쓰기</strong><code>1 &lt;= x &lt; 10</code>은 <code>1 &lt;= x and x &lt; 10</code>과 같아요. 다른 언어에는 없는 파이썬의 편리한 문법이에요.</div>
+    <div class="call"><strong>3차시와 연결</strong>실수는 <code>==</code> 대신 <code>abs(a - b) &lt; 1e-9</code>로 비교한다고 했죠. 그 식도 결과가 bool이에요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 논리 연산자 -->
+<section class="slide" aria-label="논리 연산자">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>비교와 논리</div>
+  <h2>논리 연산자 <code>and</code> · <code>or</code> · <code>not</code></h2>
+  <div class="grid2">
+   <div>
+    <div class="scroll">
+     <table class="truth">
+      <thead><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th><th>not A</th></tr></thead>
+      <tbody>
+       <tr><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td></tr>
+       <tr><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+       <tr><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+       <tr><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td></tr>
+      </tbody>
+     </table>
+    </div>
+<pre class="code"><span class="c"># 윤년: 4의 배수이면서 100의 배수가 아니거나, 400의 배수</span>
+y = <span class="n">2024</span>
+leap = (y % <span class="n">4</span> == <span class="n">0</span> <span class="k">and</span> y % <span class="n">100</span> != <span class="n">0</span>) <span class="k">or</span> y % <span class="n">400</span> == <span class="n">0</span>
+print(<span class="f">int</span>(leap))   <span class="c"># 1   True는 1 (3차시)</span></pre>
+   </div>
+   <div>
+    <div class="call"><strong>and는 모두, or는 하나라도</strong>and는 둘 다 참일 때만 참, or는 하나라도 참이면 참이에요. 우선순위는 <code>not</code> → <code>and</code> → <code>or</code>예요.</div>
+    <div class="call tip"><strong>단락 평가</strong><code>A and B</code>에서 A가 False면 B는 계산하지 않아요. <code>b != 0 and a % b == 0</code>처럼 쓰면 0으로 나누는 에러를 피할 수 있어요.</div>
+    <div class="call warn"><strong>값을 그대로 돌려준다</strong><code>0 or "hi"</code>는 <code>"hi"</code>, <code>5 and 0</code>은 <code>0</code>이에요. and와 or는 True/False가 아니라 마지막으로 본 값을 돌려줘요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 참일까 거짓일까">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>O/X</div>
+  <h2>x = 7일 때 True가 되는 식을 골라 보세요</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>True면 한 번 눌러 O, False면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>힌트</strong>우선순위는 산술 → 비교 → not → and → or 순서예요. 이어 쓴 비교는 모두 참이어야 참이에요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p><code>3 &lt; x &lt; 5</code>는 x &lt; 5가 거짓이라 False예요. <code>not x &gt; 5 or x == 7</code>은 <code>(not (x &gt; 5)) or (x == 7)</code>로 계산돼 True예요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 비트 연산 계산기 -->
+<section class="slide" aria-label="비트 연산 계산기">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>비트 연산</div>
+  <h2>비트 연산: 같은 자리끼리 계산한다</h2>
+  <div class="grid2">
+   <div>
+    <div class="opsel" id="opsel" role="group" aria-label="연산자 고르기"></div>
+    <div class="bc" id="bc"></div>
+    <p class="mono small" id="bcExpr"></p>
+   </div>
+   <div class="scroll">
+    <table class="ops">
+     <thead><tr><th>연산</th><th>규칙</th></tr></thead>
+     <tbody>
+      <tr><td>&amp;</td><td>AND · 둘 다 1이면 1</td></tr>
+      <tr><td>|</td><td>OR · 하나라도 1이면 1</td></tr>
+      <tr><td>^</td><td>XOR · 서로 다르면 1</td></tr>
+      <tr><td>~</td><td>NOT · 모두 뒤집기 (<code>~x</code> = -x-1, 3차시 2의 보수)</td></tr>
+      <tr><td>&lt;&lt;</td><td>왼쪽으로 밀기 · ×2</td></tr>
+      <tr><td>&gt;&gt;</td><td>오른쪽으로 밀기 · //2</td></tr>
+     </tbody>
+    </table>
+    <p class="small muted">위쪽 두 줄의 칸을 눌러 A와 B를 바꿔 보세요. &lt;&lt;와 &gt;&gt;는 B만큼 밀어요.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 비트 활용 -->
+<section class="slide" aria-label="비트 연산 활용">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>비트 연산</div>
+  <h2>비트 연산은 어디에 쓸까?</h2>
+  <div class="grid2">
+<pre class="code">x &amp; <span class="n">1</span>          <span class="c"># 1이면 홀수 (맨 끝 비트)</span>
+x &lt;&lt; <span class="n">3</span>         <span class="c"># x * 8   (2의 3제곱)</span>
+x &gt;&gt; <span class="n">1</span>         <span class="c"># x // 2</span>
+<span class="n">1</span> &lt;&lt; n         <span class="c"># 2의 n제곱</span>
+bin(x).count(<span class="s">'1'</span>)  <span class="c"># 켜진 비트 수</span>
+
+<span class="c"># 4차시: 대소문자는 32 자리 비트 하나 차이</span>
+chr(ord(<span class="s">'a'</span>) ^ <span class="n">32</span>)   <span class="c"># 'A'</span>
+chr(ord(<span class="s">'A'</span>) ^ <span class="n">32</span>)   <span class="c"># 'a'</span></pre>
+   <div>
+    <div class="call"><strong>스위치 묶음</strong>8개의 켜짐/꺼짐을 정수 하나에 담을 수 있어요. 파일 권한, 게임 아이템, 집합 표현에 써요.</div>
+    <div class="call tip"><strong>XOR의 성질</strong><code>a ^ b ^ b == a</code>예요. 같은 값으로 두 번 XOR하면 원래대로 돌아와요. 간단한 암호와 백준 'XORXORXOR'의 핵심이에요.</div>
+    <div class="call"><strong>AI와 연결</strong>모델을 가볍게 만드는 양자화(quantization)는 실수를 8비트·4비트 정수로 바꾸고, 비트 연산으로 빠르게 계산해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 비트 연산">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>비트 연산</div>
+  <h2>2진수로 바꿔 계산해 보세요</h2>
+  <p class="muted">12 = <code class="mono">1100</code>, 10 = <code class="mono">1010</code>이에요. 앞 장의 계산기로 검산해도 좋아요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과 (10진수)</th></tr></thead>
+    <tbody>
+     <tr><td><code>12 &amp; 10</code></td><td><input class="fill" data-a="8" aria-label="1번"></td></tr>
+     <tr><td><code>12 | 10</code></td><td><input class="fill" data-a="14" aria-label="2번"></td></tr>
+     <tr><td><code>12 ^ 10</code></td><td><input class="fill" data-a="6" aria-label="3번"></td></tr>
+     <tr><td><code>5 &lt;&lt; 2</code></td><td><input class="fill" data-a="20" aria-label="4번"></td></tr>
+     <tr><td><code>100 &gt;&gt; 3</code></td><td><input class="fill" data-a="12" aria-label="5번"></td></tr>
+     <tr><td><code>~5</code></td><td><input class="fill" data-a="-6" aria-label="6번"></td></tr>
+     <tr><td><code>chr(ord('a') ^ 32)</code></td><td><input class="fill" data-a="A" data-exact="1" aria-label="7번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+ </div>
+</section>
+
+<!-- 15 예시 프로그래밍 -->
+<section class="slide" aria-label="예시 프로그래밍: 초를 시분초로">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>초를 입력받아 시:분:초로 출력하기</h2>
+  <p>몫으로 큰 단위를 떼어 내고, 나머지로 남은 양을 넘겨요. 변수 칸에서 t가 줄어드는 과정을 보세요.</p>
+  <div id="run2"></div>
+  <div class="call"><strong>짝과 함께 30초</strong>입력이 <code class="mono">90000</code>(25시간)이면 어떻게 출력될까요? 하루를 넘으면 0시부터 다시 세려면 어디에 <code>% 24</code>를 붙여야 할까요?</div>
+ </div>
+</section>
+
+<!-- 16 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 5</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">아직 if를 배우지 않았지만 모두 연산자만으로 풀 수 있어요. 수업 시간에는 <strong>기본</strong>을 모두 풀고, 남은 시간에 <strong>응용</strong>으로 넘어가세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 17 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>산술</h3><code>//</code> 몫(내림) · <code>%</code> 나머지<br>올림은 <code>-(-a // b)</code></div>
+   <div><h3>우선순위</h3><code>**</code> → 곱셈류 → 덧셈류 → 비교 → not, and, or<br>헷갈리면 괄호</div>
+   <div><h3>비교 · 논리</h3>결과는 bool · <code>1 &lt;= x &lt; 10</code><br>and는 모두, or는 하나라도</div>
+   <div><h3>비트</h3><code>&amp;</code> <code>|</code> <code>^</code> 같은 자리끼리<br><code>&lt;&lt;</code> ×2, <code>&gt;&gt;</code> //2</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 7차시 조건문</strong>오늘 만든 True / False로 프로그램의 길을 나눠요. <code>if</code> · <code>elif</code> · <code>else</code>로 윤년 판별을 더 읽기 쉽게 바꿔 봐요.</div>
+  <div class="call tip"><strong>과제</strong>백준 '응용' 2문제 이상 맞히기. 내 생일 연도가 윤년인지 오늘 배운 식으로 계산해 오기.</div>
+ </div>
+</section>
+
+<!-- 18 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+const { $, $$, esc } = PY;
+
+/* 8장: 복합 대입 실행 따라가기 */
+PY.runner('#run1', {
+  code: ['x = 10','x += 5','x *= 2','x //= 4','x %= 4','x **= 3','print(x)'],
+  steps: [[0,'x = 10',null],[1,'x = 15',null],[2,'x = 30',null],[3,'x = 7',null],[4,'x = 3',null],[5,'x = 27',null],[6,null,'27']]
+});
+
+/* 11장: x = 7일 때 True면 O (1), False면 X (0) */
+PY.chips('#chips', [['x % 2 == 1',1],['3 < x < 5',0],['x > 5 and x < 10',1],['x == 7 or x / 0',1],['not x > 5 or x == 7',1],['x != 7 and x > 0',0],['x // 2 == 3.5',0],['1 <= x <= 7',1]]);
+
+/* 12장: 비트 연산 계산기 */
+const OPS = ['&', '|', '^', '~', '<<', '>>'];
+let A = 12, B = 10, op = '&';
+const calc = () => {
+  switch (op) {
+    case '&': return A & B; case '|': return A | B; case '^': return A ^ B;
+    case '~': return ~A & 255; case '<<': return (A << (B % 8)) & 255; default: return A >> (B % 8);
+  }
+};
+const row = (name, v, key) => `<div class="r"><span>${name}</span>${Array.from({ length: 8 }, (_, i) => {
+  const p = 7 - i, on = (v >> p) & 1;
+  return `<button class="b" aria-pressed="${!!on}" data-k="${key}" data-p="${p}" aria-label="${name} ${2 ** p} 자리">${on}</button>`;
+}).join('')}<span>${v}</span></div>`;
+const drawBC = () => {
+  $('#opsel').innerHTML = OPS.map(o => `<button aria-pressed="${o === op}" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  const r = calc();
+  const resRow = `<div class="r res"><span>결과</span>${Array.from({ length: 8 }, (_, i) => `<span class="b ${(r >> (7 - i)) & 1 ? 'on' : ''}">${(r >> (7 - i)) & 1}</span>`).join('')}<span>${op === '~' ? ~A : r}</span></div>`;
+  $('#bc').innerHTML = row('A', A, 'A') + (op === '~' ? '' : row('B', B, 'B')) + resRow;
+  $('#bcExpr').textContent = op === '~'
+    ? `~${A} == ${~A}   (8비트로 보면 ${r.toString(2).padStart(8, '0')})`
+    : `${A} ${op} ${op === '<<' || op === '>>' ? B % 8 : B} == ${r}${op === '<<' && (A << (B % 8)) > 255 ? '   (8칸을 넘친 비트는 잘라서 보여요)' : ''}`;
+};
+let bct;
+const tbc = () => { clearTimeout(bct); bct = setTimeout(() => PY.track('tool', '비트 연산 계산기', { A, B, op, result: op === '~' ? ~A : calc() }), 1500); };
+$('#opsel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { op = b.dataset.o; drawBC(); tbc(); } });
+$('#bc').addEventListener('click', e => {
+  const b = e.target.closest('button.b'); if (!b) return;
+  if (b.dataset.k === 'A') A ^= 1 << +b.dataset.p; else B ^= 1 << +b.dataset.p;
+  drawBC(); tbc();
+});
+drawBC();
+
+/* 15장: 초를 시분초로 */
+PY.runner('#run2', {
+  code: ['t = int(input())','h = t // 3600','t %= 3600','m = t // 60','s = t % 60','print(f"{h}:{m:02d}:{s:02d}")'],
+  input: '3725',
+  steps: [
+   [0,'t = 3725',null],
+   [1,'t = 3725\nh = 1',null],
+   [2,'t = 125\nh = 1',null],
+   [3,'t = 125\nh = 1\nm = 2',null],
+   [4,'t = 125\nh = 1\nm = 2\ns = 5',null],
+   [5,null,'1:02:05']
+  ]
+});
+
+/* 16장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[2753,'윤년','and · or로 만든 bool을 int()로 출력'],[2525,'오븐 시계','분을 더한 뒤 // 60, % 60, % 24'],[2530,'인공지능 시계','초 단위로 모두 바꿨다가 다시 나누기']]],
+ ['응용','var(--org)',[[5532,'방학 숙제','올림 나눗셈 -(-a // b)과 max()'],[2869,'달팽이는 올라가고 싶다','반복 대신 올림 나눗셈 한 번'],[2914,'저작권','평균을 거꾸로 · A * (I - 1) + 1']]],
+ ['도전','var(--pur)',[[1094,'막대기','2진수로 바꿔 1의 개수 세기'],[12833,'XORXORXOR','같은 수를 두 번 XOR하면 제자리']]]
+]);
+
+/* 18장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>
