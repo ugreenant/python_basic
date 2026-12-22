@@ -64,6 +64,7 @@ const authView = c => {
 const meView = async (c, u) => {
   $('#who').textContent = u.role === 'teacher' ? '교사 계정' : '학생 계정';
   const { data: subs } = await c.from('submissions').select('lesson,kind,activity,score,total,created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(300);
+  const { data: prog } = await c.from('lesson_progress').select('*').eq('user_id', u.id);
   const best = {};
   (subs || []).filter(s => s.kind === 'quiz').forEach(s => { if (!best[s.lesson] || s.score > best[s.lesson].score) best[s.lesson] = s; });
   app.innerHTML = `<h1 style="font-size:clamp(30px,5vw,44px)">${esc(u.name || '내')} 님의 기록</h1>
@@ -81,7 +82,10 @@ const meView = async (c, u) => {
      <div class="row"><button class="btn">저장</button><span class="msg" id="pm" aria-live="polite"></span></div>
     </form>
    </div>
-   <h3 style="margin-top:24px">최근 활동</h3>
+   ${(prog || []).length ? `<h3 style="margin-top:24px">내 진도</h3><div class="scroll"><table><thead><tr><th>차시</th><th>본 슬라이드</th><th>공부한 시간</th><th>활동</th><th>열어 본 백준 문제</th></tr></thead><tbody>
+   ${prog.sort((a, b) => a.lesson.localeCompare(b.lesson)).map(g => `<tr><td>${esc(g.lesson)} ${esc(title(g.lesson))}</td><td class="mono">${g.slides_seen} / ${g.slides_total || '?'}</td><td class="mono">${Math.round(g.seconds / 60)}분</td><td class="mono">${g.actions}</td><td class="mono">${g.problems_opened}</td></tr>`).join('')}
+   </tbody></table></div>` : ''}
+   <h3 style="margin-top:24px">채점 기록</h3>
    <div class="scroll">${(subs || []).length ? `<table><thead><tr><th>시간</th><th>차시</th><th>활동</th><th>점수</th></tr></thead><tbody>${subs.slice(0, 60).map(s => `<tr><td>${fmt(s.created_at)}</td><td>${esc(s.lesson)}</td><td>${esc(s.activity)}</td><td class="mono">${s.score} / ${s.total}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">손으로 채우기에서 채점하기를 누르면 여기에 기록돼요.</p>'}</div>`;
   $('#out').onclick = async () => { await c.auth.signOut(); location.href = 'index.html'; };
   $('#pf').onsubmit = async e => {

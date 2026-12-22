@@ -15,8 +15,9 @@ python-basic/
 │   └── config.js       Supabase 연결 설정  ← 직접 채워야 해요
 ├── lessons/            차시별 교안 (01 ~ 05 준비됨)
 └── supabase/
-    ├── schema.sql      DB 구조와 보안 규칙
-    └── seed.sql        확인 문제 초기 데이터
+    ├── schema.sql        DB 구조와 보안 규칙
+    ├── seed.sql          확인 문제 초기 데이터
+    └── 002_activity.sql  학습 활동 기록 (events, lesson_progress)
 ```
 
 `config.js`가 비어 있어도 교안은 그대로 열려요. 이때는 로그인, 기록 저장, 확인 문제만 빠져요.
@@ -26,9 +27,10 @@ python-basic/
 1. [supabase.com](https://supabase.com)에 GitHub 계정으로 가입하고 **New project**를 만들어요. Region은 **Northeast Asia (Seoul)** 를 고르세요.
 2. 왼쪽 메뉴 **SQL Editor**를 열고 `supabase/schema.sql` 내용을 붙여 넣어 **Run** 해요.
 3. 같은 곳에서 `supabase/seed.sql`을 붙여 넣어 **Run** 해요. 1~5차시 확인 문제 30개가 들어가요.
-4. **Authentication → Sign In / Providers → Email** 에서
+4. 이어서 `supabase/002_activity.sql`을 **Run** 해요. 학생의 모든 학습 활동을 남기는 `events` 테이블이 생겨요.
+5. **Authentication → Sign In / Providers → Email** 에서
    - 학생이 이메일 확인 없이 바로 쓰게 하려면 **Confirm email** 을 꺼요. 켜 두면 가입 후 확인 메일의 링크를 눌러야 로그인돼요.
-5. **Authentication → URL Configuration** 의 **Site URL** 에 배포한 주소(아래 3번의 GitHub Pages 주소)를 넣어요.
+6. **Authentication → URL Configuration** 의 **Site URL** 에 배포한 주소(아래 3번의 GitHub Pages 주소)를 넣어요.
 
 ## 2. 사이트와 DB 연결하기
 
@@ -69,8 +71,11 @@ where id = (select id from auth.users where email = '선생님@이메일');
 | `profiles` | 이름, 학번, 백준 아이디, 역할 | 본인, 교사 |
 | `quiz_items` | 확인 문제, 보기, **정답**, 해설 | 교사만 (학생은 `get_quiz`로 문제와 보기만) |
 | `submissions` | 손으로 채우기 채점 결과, 확인 문제 제출 | 본인, 교사 |
+| `events` | 모든 학습 활동: 차시 열기, 본 슬라이드, 머문 시간, 단계 보기, 실행 따라가기, 비트 토글, 채점, 펼쳐 보기, 백준 문제 열기, ASCII 표·UTF-8 검사기 사용 | 본인, 교사 |
+| `lesson_progress` | `events`를 학생 × 차시로 모은 요약 (교사 화면 '학습 활동' 탭) | 본인, 교사 |
 
 - 확인 문제는 `submit_quiz` 함수가 서버에서 채점하고 기록해요. 학생은 맞고 틀림만 받고 정답은 받지 못해요. 점수를 직접 써넣는 것도 막혀 있어요.
+- 학습 활동은 로그인한 학생만 남아요. 5초마다 모아서 보내고, 페이지를 떠날 때도 보내요. 머문 시간은 화면이 보이는 동안만 세요.
 - 손으로 채우기는 연습용이라 정답이 페이지 안에 있어요. 결과는 학생이 로그인했을 때만 기록돼요.
 - 주관식 정답은 앞뒤 공백, 연속 공백, 대소문자를 무시하고 비교해요. 인정할 답이 여러 개면 정답 칸에 한 줄씩 적어요.
 

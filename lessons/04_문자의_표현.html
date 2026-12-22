@@ -303,7 +303,7 @@ len(s.encode(<span class="s">"utf-8"</span>)) <span class="c"># 4  바이트 수
       <tr><td><code>len("hello".encode())</code></td><td><input class="fill" data-a="5" aria-label="2번"></td></tr>
       <tr><td><code>len("파이썬")</code></td><td><input class="fill" data-a="3" aria-label="3번"></td></tr>
       <tr><td><code>len("파이썬".encode())</code></td><td><input class="fill" data-a="9" aria-label="4번"></td></tr>
-      <tr><td><code>len("Hi 세종".encode())</code></td><td><input class="fill" data-a="9" aria-label="5번"></td></tr>
+      <tr><td><code>len("Hi 한국".encode())</code></td><td><input class="fill" data-a="9" aria-label="5번"></td></tr>
       <tr><td><code>len("😀".encode())</code></td><td><input class="fill" data-a="4" aria-label="6번"></td></tr>
      </tbody>
     </table>
@@ -344,20 +344,20 @@ s[<span class="n">6</span>]        <span class="c"># IndexError  범위 밖</spa
 <section class="slide" aria-label="손으로 채우기: 문자열 인덱스">
  <div class="in">
   <div class="kick"><b>손으로 채우기 ③</b>인덱스와 연산</div>
-  <h2><code>s = "Sejong"</code>일 때 결과를 쓰세요</h2>
+  <h2><code>s = "Korea"</code>일 때 결과를 쓰세요</h2>
   <p class="muted">문자열은 따옴표 없이, 에러가 나면 <strong>에러</strong>라고 쓰세요.</p>
   <div class="scroll">
    <table>
     <thead><tr><th>코드</th><th>결과</th></tr></thead>
     <tbody>
-     <tr><td><code>s[0]</code></td><td><input class="fill" data-a="s" data-exact="1" aria-label="1번"></td></tr>
-     <tr><td><code>s[3]</code></td><td><input class="fill" data-a="o" data-exact="1" aria-label="2번"></td></tr>
-     <tr><td><code>s[-1]</code></td><td><input class="fill" data-a="g" data-exact="1" aria-label="3번"></td></tr>
-     <tr><td><code>len(s)</code></td><td><input class="fill" data-a="6" aria-label="4번"></td></tr>
-     <tr><td><code>s[1] + s[0]</code></td><td><input class="fill" data-a="eS" data-exact="1" aria-label="5번"></td></tr>
-     <tr><td><code>s[0] * 3</code></td><td><input class="fill" data-a="SSS" data-exact="1" aria-label="6번"></td></tr>
-     <tr><td><code>s[6]</code></td><td><input class="fill" data-a="에러|오류|error|indexerror" aria-label="7번"></td></tr>
-     <tr><td><code>ord(s[0])</code></td><td><input class="fill" data-a="83" aria-label="8번"></td></tr>
+     <tr><td><code>s[0]</code></td><td><input class="fill" data-a="K" data-exact="1" aria-label="1번"></td></tr>
+     <tr><td><code>s[3]</code></td><td><input class="fill" data-a="e" data-exact="1" aria-label="2번"></td></tr>
+     <tr><td><code>s[-1]</code></td><td><input class="fill" data-a="a" data-exact="1" aria-label="3번"></td></tr>
+     <tr><td><code>len(s)</code></td><td><input class="fill" data-a="5" aria-label="4번"></td></tr>
+     <tr><td><code>s[1] + s[0]</code></td><td><input class="fill" data-a="oK" data-exact="1" aria-label="5번"></td></tr>
+     <tr><td><code>s[0] * 3</code></td><td><input class="fill" data-a="KKK" data-exact="1" aria-label="6번"></td></tr>
+     <tr><td><code>s[5]</code></td><td><input class="fill" data-a="에러|오류|error|indexerror" aria-label="7번"></td></tr>
+     <tr><td><code>ord(s[0])</code></td><td><input class="fill" data-a="75" aria-label="8번"></td></tr>
     </tbody>
    </table>
   </div>
@@ -423,7 +423,7 @@ const show = c => {
   const lit = c === 39 ? '"\'"' : c === 92 ? "'\\\\'" : c === 127 ? "'\\x7f'" : `'${ch}'`;
   $('#aPy').textContent = `ord(${lit}) == ${c} · chr(${c}) == ${lit}`;
 };
-$('#ascii').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.c); });
+$('#ascii').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.c); PY.track('tool', 'ASCII 표', { code: +b.dataset.c }); } });
 show(65);
 
 /* 8장: 문자 다루기 실행 따라가기 */
@@ -446,7 +446,8 @@ const u8 = () => {
   }).join('');
   $('#u8sum').textContent = s ? `len(s) = ${[...s].length}  ·  len(s.encode()) = ${enc.encode(s).length}` : '';
 };
-$('#u8in').addEventListener('input', u8);
+let u8t;
+$('#u8in').addEventListener('input', () => { u8(); clearTimeout(u8t); u8t = setTimeout(() => PY.track('tool', 'UTF-8 검사기', { text: $('#u8in').value.slice(0, 60) }), 1500); });
 u8();
 
 /* 14장: 백준 문제 */

@@ -21,6 +21,7 @@
  <h1 style="font-size:clamp(30px,5vw,44px)">교사 화면</h1>
  <div class="tabs" role="tablist" id="tabs" hidden>
   <button role="tab" aria-selected="true" data-t="grid">성적 현황</button>
+  <button role="tab" aria-selected="false" data-t="act">학습 활동</button>
   <button role="tab" aria-selected="false" data-t="stu">학생 기록</button>
   <button role="tab" aria-selected="false" data-t="quiz">문제 관리</button>
   <button role="tab" aria-selected="false" data-t="users">사용자 관리</button>
@@ -37,7 +38,19 @@ const { $, $$, esc } = PY;
 const app = $('#app');
 const title = id => (LESSONS.find(l => l[0] === id) || [id, id + '차시'])[1];
 const fmt = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-let c, P = [], S = [], tab = 'grid', pick = '', qLesson = '01';
+let c, P = [], S = [], G = null, tab = 'grid', pick = '', qLesson = '01';
+const TYPES = { open: '차시 열기', slide: '슬라이드', leave: '나가기', step: '단계 보기', run: '실행 따라가기', bits: '비트 토글', fill: '손으로 채우기', chip: 'O/X 고르기', quiz: '확인 문제', problem: '백준 문제 열기', detail: '펼쳐 보기', tool: '도구 사용' };
+const brief = (t, d) => {
+  if (!d) return '';
+  if (t === 'slide') return `${d.i}/${d.n}장`;
+  if (t === 'leave') return `${Math.round(d.sec / 60 * 10) / 10}분 머묾 · ${d.max}장까지`;
+  if (t === 'step' || t === 'run') return d.auto ? '자동 재생' : `${d.k}/${d.n}단계`;
+  if (t === 'bits') return `${d.bin} = ${d.value}`;
+  if ('score' in d) return `${d.score}/${d.total}` + (d.answers ? ' · ' + (Array.isArray(d.answers) ? d.answers.join(' | ') : Object.values(d.answers).join(' | ')) : '');
+  if (t === 'problem') return d.title || '';
+  if (t === 'detail') return d.summary || '';
+  return JSON.stringify(d);
+};
 
 const load = async () => {
   const [p, s] = await Promise.all([
@@ -45,6 +58,22 @@ const load = async () => {
     c.from('submissions').select('*').order('created_at', { ascending: false }).limit(5000)
   ]);
   P = p.data || []; S = s.data || [];
+  const g = await c.from('lesson_progress').select('*');
+  G = g.error ? null : g.data;
+};
+
+/* 학습 활동: 학생 × 차시 진도 요약 */
+const actView = () => {
+  if (!G) { app.innerHTML = '<div class="box"><p>학습 활동 기록 테이블이 아직 없어요. Supabase SQL Editor에서 <code>supabase/002_activity.sql</code>을 실행해 주세요.</p></div>'; return; }
+  const studs = P.filter(p => p.role === 'student');
+  const ls = [...new Set(G.map(g => g.lesson))].sort();
+  const at = {}; G.forEach(g => at[g.user_id + '|' + g.lesson] = g);
+  const cell = g => g ? `<span class="${g.slides_total && g.slides_seen >= g.slides_total ? 'hi' : ''}">${g.slides_seen}/${g.slides_total || '?'}장</span><br><small class="muted">${Math.round(g.seconds / 60)}분 · 활동 ${g.actions} · 백준 ${g.problems_opened}</small>` : '';
+  app.innerHTML = `<p class="muted">본 슬라이드 수 / 전체, 머문 시간, 활동 수(단계 보기·실행·채점·도구), 열어 본 백준 문제 수예요. 학생 이름을 누르면 하나하나의 기록이 보여요.</p>
+   ${studs.length ? `<div class="scroll"><table class="mx"><thead><tr><th>학생</th>${ls.map(l => `<th title="${esc(title(l))}">${esc(l)}</th>`).join('')}</tr></thead><tbody>
+   ${studs.map(u => `<tr><td><button class="stu" data-u="${u.id}">${esc(u.name || '(이름 없음)')}</button></td>${ls.map(l => `<td>${cell(at[u.id + '|' + l])}</td>`).join('')}</tr>`).join('')}
+   </tbody></table></div>` : '<p>아직 가입한 학생이 없어요.</p>'}`;
+  $$('.stu').forEach(b => b.onclick = () => { pick = b.dataset.u; show('stu'); });
 };
 
 /* 성적 현황: 학생 × 차시 확인 문제 최고 점수 */
@@ -70,7 +99,7 @@ const gridView = () => {
 };
 
 /* 학생 기록 */
-const stuView = () => {
+const stuView = async () => {
   const studs = P.filter(p => p.role === 'student');
   if (!pick && studs[0]) pick = studs[0].id;
   const u = P.find(p => p.id === pick);
@@ -81,6 +110,13 @@ const stuView = () => {
    ${mine.map(s => `<tr><td>${fmt(s.created_at)}</td><td>${esc(s.lesson)}</td><td>${esc(s.activity)}</td><td class="mono">${s.score}/${s.total}</td><td class="mono small">${esc(s.kind === 'quiz' ? Object.entries(s.answers?.given || {}).map(([k, v]) => `${k}:${v}${s.answers?.result?.[k] ? '✓' : '✗'}`).join('  ') : (s.answers || []).join(' | ')).slice(0, 200)}</td></tr>`).join('')}
    </tbody></table></div>` : '<p class="muted">기록이 없어요.</p>'}`;
   const ps = $('#ps'); if (ps) ps.onchange = () => { pick = ps.value; stuView(); };
+  if (!pick) return;
+  const { data: ev, error } = await c.from('events').select('lesson,type,target,data,created_at').eq('user_id', pick).order('created_at', { ascending: false }).limit(500);
+  if (error) return;
+  app.insertAdjacentHTML('beforeend', `<h3 style="margin-top:28px">활동 타임라인 <small class="muted">최근 500개</small></h3>
+   ${ev.length ? `<div class="scroll"><table><thead><tr><th>시간</th><th>차시</th><th>종류</th><th>대상</th><th>내용</th></tr></thead><tbody>
+   ${ev.map(e => `<tr><td>${fmt(e.created_at)}</td><td>${esc(e.lesson)}</td><td>${esc(TYPES[e.type] || e.type)}</td><td>${esc(e.target || '')}</td><td class="small">${esc(brief(e.type, e.data).slice(0, 160))}</td></tr>`).join('')}
+   </tbody></table></div>` : '<p class="muted">아직 활동 기록이 없어요.</p>'}`);
 };
 
 /* 문제 관리 */
@@ -138,7 +174,7 @@ const usersView = () => {
   });
 };
 
-const views = { grid: gridView, stu: stuView, quiz: quizView, users: usersView };
+const views = { grid: gridView, act: actView, stu: stuView, quiz: quizView, users: usersView };
 const show = t => { tab = t; $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); views[t](); };
 $$('#tabs button').forEach(b => b.onclick = async () => { if (b.dataset.t !== 'quiz') await load(); show(b.dataset.t); });
 

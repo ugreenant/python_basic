@@ -14,6 +14,7 @@
      PY.bits(el, {n, signed, value})           비트 켜고 끄기
      PY.problems(el, [[단계, 색, [[번호, 제목, 힌트]...]]...])   백준 링크
      PY.quiz(el)                               확인 문제 (DB에서 불러와 서버에서 채점)
+     PY.track(종류, 대상, 데이터)               차시별 도구의 사용 기록 남기기
    DB 연결은 config.js, 차시 목록은 course.js 에 있어요.
    ========================================================= */
 window.PY = (() => {
@@ -60,6 +61,46 @@ window.PY = (() => {
   };
   const saved = (m, p) => p.then(ok => { if (ok) m.textContent += ' · 기록됨'; });
 
+  /* ---------- 학습 활동 기록 ----------
+     로그인한 학생이 교안에서 한 일을 events 테이블에 남겨요 (supabase/002_activity.sql).
+     모아 두었다가 5초마다, 그리고 페이지를 떠날 때 한 번에 보내요. 로그인 전에는 남기지 않아요. */
+  const evq = [];
+  let token = null, tracking = lessonId !== 'x';
+  const track = (type, target = null, data = null) => {
+    if (!tracking) return;
+    evq.push({ lesson: lessonId, type, target: target == null ? null : String(target).slice(0, 200), data });
+  };
+  me.then(async u => {
+    if (!u) { tracking = false; evq.length = 0; return; }
+    const c = await db;
+    token = (await c.auth.getSession()).data.session?.access_token || null;
+    c.auth.onAuthStateChange((_, s) => { token = s?.access_token || null; });
+  });
+  const flush = () => {
+    if (!token || !evq.length) return;
+    const batch = evq.splice(0);
+    fetch(`${CFG.url}/rest/v1/events`, {
+      method: 'POST', keepalive: true,
+      headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(batch)
+    }).then(r => { if (!r.ok && r.status >= 500) evq.unshift(...batch); }).catch(() => {});
+  };
+  setInterval(flush, 5000);
+  /* 머문 시간: 화면이 보이는 동안만 세요 */
+  let shownAt = Date.now(), maxSlide = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      track('leave', null, { sec: Math.round((Date.now() - shownAt) / 1000), max: maxSlide });
+      flush();
+    } else shownAt = Date.now();
+  });
+  addEventListener('pagehide', flush);
+  const label = el => el?.closest?.('.slide')?.getAttribute('aria-label') || null;
+  /* '펼쳐 보기'를 연 것 */
+  document.addEventListener('toggle', e => { if (e.target.open) track('detail', label(e.target), { summary: $('summary', e.target)?.textContent }); }, true);
+  if (lessonId !== 'x') track('open', document.title);
+
+
   /* ---------- 슬라이드 덱 ---------- */
   const deck = $('#deck');
   const slides = $$('.slide');
@@ -80,11 +121,17 @@ window.PY = (() => {
     const key = `py${lessonId}-slide`;
     const go = i => { i = Math.max(0, Math.min(N - 1, i)); slides[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); };
     const jump = i => { deck.style.scrollBehavior = 'auto'; deck.scrollLeft = i * deck.clientWidth; deck.style.scrollBehavior = ''; };
+    let seen = -1, seenT;
     const upd = () => {
       cur = Math.round(deck.scrollLeft / deck.clientWidth);
       $('#cnt').textContent = `${pad(cur + 1)} / ${pad(N)}`;
       $('#bar').style.width = ((cur + 1) / N * 100) + '%';
       try { localStorage.setItem(key, cur); } catch (e) {}
+      if (cur !== seen) {
+        seen = cur; clearTimeout(seenT);
+        const i = cur;
+        seenT = setTimeout(() => { if (i === cur) { maxSlide = Math.max(maxSlide, i + 1); track('slide', slides[i].getAttribute('aria-label') || `${i + 1}장`, { i: i + 1, n: N }); } }, 1000);
+      }
     };
     deck.addEventListener('scroll', () => requestAnimationFrame(upd));
     $('#prev').onclick = () => go(cur - 1);
@@ -116,7 +163,9 @@ window.PY = (() => {
       const m = $('.msg', b.parentElement) || $('.msg', sec);
       m.textContent = ok === all ? `모두 맞았어요! (${ok}/${all})` : `${ok}/${all} 맞음 · 주황 칸을 다시 생각해 보세요`;
       m.className = 'msg ' + (ok === all ? 'ok' : 'no');
-      saved(m, record(sec, ok, all, $$('.fill', sec).filter(f => f.dataset.a).map(f => f.value)));
+      const vals = $$('.fill', sec).filter(f => f.dataset.a).map(f => f.value);
+      saved(m, record(sec, ok, all, vals));
+      track('fill', label(b), { score: ok, total: all, answers: vals });
     };
   });
   $$('.rst').forEach(b => {
@@ -135,7 +184,7 @@ window.PY = (() => {
       st.forEach((s, i) => { s.classList.toggle('on', i < k); s.classList.toggle('cur', i === k - 1); });
       $('[data-act=cnt]', box).textContent = `Step ${k} / ${st.length}`;
     };
-    $('[data-act=next]', box).onclick = () => { if (k < st.length) k++; draw(); };
+    $('[data-act=next]', box).onclick = () => { if (k < st.length) k++; draw(); track('step', label(box), { k, n: st.length }); };
     $('[data-act=reset]', box).onclick = () => { k = 0; draw(); };
     draw();
   });
@@ -152,7 +201,9 @@ window.PY = (() => {
       cs.forEach(c => { const g = c.dataset.s !== '' && (c.dataset.s === 'O') === (c.dataset.ok === '1'); c.classList.toggle('ok', g); c.classList.toggle('no', !g); if (g) ok++; });
       m.textContent = ok === cs.length ? '모두 맞았어요!' : `${ok}/${cs.length} 맞음`;
       m.className = 'msg ' + (ok === cs.length ? 'ok' : 'no');
-      saved(m, record(root.closest('.slide'), ok, cs.length, cs.map(c => `${c.textContent}:${c.dataset.s}`)));
+      const picks = cs.map(c => `${c.textContent}:${c.dataset.s}`);
+      saved(m, record(root.closest('.slide'), ok, cs.length, picks));
+      track('chip', label(root), { score: ok, total: cs.length, answers: picks });
     };
     $('[data-act=rst]', root).onclick = () => { cs.forEach(c => { c.dataset.s = ''; c.classList.remove('ok', 'no'); }); m.textContent = ''; };
   };
@@ -185,9 +236,9 @@ window.PY = (() => {
     };
     const stop = () => { clearInterval(timer); timer = null; q('auto').textContent = '▶ 자동 재생'; };
     const next = () => { if (k < steps.length) { k++; draw(); } else stop(); };
-    q('next').onclick = () => { stop(); next(); };
+    q('next').onclick = () => { stop(); next(); track('run', label(root), { k, n: steps.length }); };
     q('reset').onclick = () => { stop(); k = 0; draw(); };
-    q('auto').onclick = () => { if (timer) { stop(); return; } if (k >= steps.length) k = 0; q('auto').textContent = '❚❚ 멈춤'; timer = setInterval(next, cfg.speed || 1100); };
+    q('auto').onclick = () => { if (timer) { stop(); return; } if (k >= steps.length) k = 0; q('auto').textContent = '❚❚ 멈춤'; timer = setInterval(next, cfg.speed || 1100); track('run', label(root), { auto: true, n: steps.length }); };
     draw();
   };
 
@@ -218,14 +269,16 @@ window.PY = (() => {
       if (signed) o('s').textContent = v >= max / 2 ? v - max : v; else o('o').textContent = v.toString(8);
       o('h').textContent = v.toString(16).toUpperCase().padStart(Math.ceil(n / 4), '0');
     };
-    bs.forEach(b => b.onclick = () => { v ^= 1 << +b.dataset.p; draw(); });
-    inp.oninput = () => { let x = parseInt(inp.value, 10); if (isNaN(x)) return; if (x < 0) x += max; if (x >= 0 && x < max) { v = x; draw(); } };
+    let bt; const tb = () => { clearTimeout(bt); bt = setTimeout(() => track('bits', label(root), { value: v, bin: v.toString(2).padStart(n, '0') }), 1500); };
+    bs.forEach(b => b.onclick = () => { v ^= 1 << +b.dataset.p; draw(); tb(); });
+    inp.oninput = () => { let x = parseInt(inp.value, 10); if (isNaN(x)) return; if (x < 0) x += max; if (x >= 0 && x < max) { v = x; draw(); tb(); } };
     o('clr').onclick = () => { v = 0; inp.value = ''; draw(); };
     draw();
   };
 
   /* ---------- 백준 문제 목록 ---------- */
   const problems = (box, P) => {
+    el(box).addEventListener('click', e => { const a = e.target.closest('.prob'); if (a) { track('problem', $('.no', a).textContent, { title: $('.t', a).textContent }); flush(); } });
     el(box).innerHTML = P.map(([lv, c, ps]) => `<div class="lv box"><h3><i style="background:${c}"></i>${esc(lv)}</h3>${ps.map(([n, t, h]) =>
       `<a class="prob" href="https://www.acmicpc.net/problem/${n}" target="_blank" rel="noopener"><span class="no">${n}</span><span class="t">${esc(t)}</span><span class="h">${esc(h)}</span></a>`).join('')}</div>`).join('');
   };
@@ -264,6 +317,7 @@ window.PY = (() => {
       sub.disabled = false;
       if (error) { st.textContent = '제출하지 못했어요. 다시 눌러 보세요.'; return; }
       $$('.q', root).forEach(q => { const ok = !!data.result[q.dataset.no]; q.classList.toggle('ok', ok); q.classList.toggle('no', !ok); });
+      track('quiz', '확인 문제', { score: data.score, total: data.total, answers: ans });
       st.textContent = `${data.score} / ${data.total} 맞음 · 기록됨${data.score < data.total ? ' · 주황 문제를 고쳐 다시 제출할 수 있어요' : ''}`;
     };
     const rv = $('[data-q=reveal]', root);
@@ -288,5 +342,5 @@ window.PY = (() => {
   };
   setTimeout(keepFills, 0);
 
-  return { $, $$, esc, db, me, root, loginUrl, chips, runner, bits, problems, quiz };
+  return { $, $$, esc, db, me, root, loginUrl, track, chips, runner, bits, problems, quiz };
 })();
