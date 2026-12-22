@@ -17,7 +17,8 @@ python-basic/
 └── supabase/
     ├── schema.sql        DB 구조와 보안 규칙
     ├── seed.sql          확인 문제 초기 데이터
-    └── 002_activity.sql  학습 활동 기록 (events, lesson_progress)
+    ├── 002_activity.sql  학습 활동 기록 (events, lesson_progress)
+    └── 003_grants.sql    테이블 권한 (2026-12-22 이전에 설치한 DB에만 실행)
 ```
 
 `config.js`가 비어 있어도 교안은 그대로 열려요. 이때는 로그인, 기록 저장, 확인 문제만 빠져요.
@@ -28,6 +29,7 @@ python-basic/
 2. 왼쪽 메뉴 **SQL Editor**를 열고 `supabase/schema.sql` 내용을 붙여 넣어 **Run** 해요.
 3. 같은 곳에서 `supabase/seed.sql`을 붙여 넣어 **Run** 해요. 1~5차시 확인 문제 30개가 들어가요.
 4. 이어서 `supabase/002_activity.sql`을 **Run** 해요. 학생의 모든 학습 활동을 남기는 `events` 테이블이 생겨요.
+   (이 저장소를 처음부터 설치할 때는 `003_grants.sql`이 필요 없어요. 앞의 두 파일에 권한이 들어 있어요.)
 5. **Authentication → Sign In / Providers → Email** 에서
    - 학생이 이메일 확인 없이 바로 쓰게 하려면 **Confirm email** 을 꺼요. 켜 두면 가입 후 확인 메일의 링크를 눌러야 로그인돼요.
 6. **Authentication → URL Configuration** 의 **Site URL** 에 배포한 주소(아래 3번의 GitHub Pages 주소)를 넣어요.

@@ -128,6 +128,12 @@ begin
   return jsonb_build_object('score', s, 'total', n, 'result', res);
 end $$;
 
+-- 테이블 권한 (새 Supabase 프로젝트는 자동으로 주지 않아요)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.quiz_items to authenticated;
+grant select, insert, delete on public.submissions to authenticated;
+
 grant execute on function public.get_quiz(text) to anon, authenticated;
 grant execute on function public.submit_quiz(text, jsonb) to authenticated;
 grant execute on function public.set_role(uuid, text) to authenticated;

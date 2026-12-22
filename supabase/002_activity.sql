@@ -48,4 +48,5 @@ select
 from public.events
 group by user_id, lesson;
 
+grant select, insert, delete on public.events to authenticated;
 grant select on public.lesson_progress to authenticated;
