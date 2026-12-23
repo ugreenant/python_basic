@@ -10,7 +10,7 @@ window.COURSE = [
   ['05','변수와 입출력','형변환 · input/split/map · f-string','lessons/05_변수와_입출력.html'],
   ['06','연산자','// % ** · 논리 연산 · 비트 연산','lessons/06_연산자.html']]],
  ['3단원','제어 구조',[
-  ['07','조건문','if / elif / else · 중첩 조건'],
+  ['07','조건문','if / elif / else · 중첩 조건','lessons/07_조건문.html'],
   ['08','while 반복','누적합 · 종료 조건'],
   ['09','for 반복','range · 중첩 반복 · 패턴 출력'],
   ['10','반복 응용','break · continue · 소수 · 최대공약수']]],

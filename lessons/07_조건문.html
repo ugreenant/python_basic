@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7차시 조건문</title>
+<meta name="claude:search" content="파이썬 기초 7차시 '조건문' 수업용 슬라이드 덱입니다. if, elif, else의 구조와 들여쓰기, 조건의 순서, 중첩 조건, 참과 거짓으로 읽히는 값, 조건 표현식을 다룹니다. 갈림길 흐름도, 건너뛰는 줄이 보이는 실행 따라가기, 손으로 채우기, 백준 조건문 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.fc{display:grid;gap:8px;justify-items:center;margin:10px 0}
+.fc .n{border:2px solid var(--line);border-radius:12px;padding:8px 16px;background:var(--bg);font:600 16px "JetBrains Mono",monospace;text-align:center;min-width:11em}
+.fc .d{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 10%,var(--bg));transform:none;border-radius:999px}
+.fc .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.fc .row2>div{display:grid;gap:6px;justify-items:center}
+.fc small{color:var(--mute);font-size:13px}
+.fc .t{color:var(--grn);font-weight:700}.fc .f{color:var(--org);font-weight:700}
+.fc .a{font-size:18px;color:var(--mute);line-height:1}
+.ind pre{position:relative}
+.sp{background:color-mix(in srgb,var(--org) 35%,transparent);border-radius:3px}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="07">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 3단원 제어 구조</div>
+   <h1>7차시<br>조건문</h1>
+   <p class="sub">True와 False로 프로그램의 길을 나누기: if · elif · else</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 9문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="점수에 따라 학점이 정해지는 흐름">
+   <div><div class="lab">입력 · 점수</div><div class="term">85</div></div>
+   <div class="arrow">↓ 90 이상? 아니요 → 80 이상? 예</div>
+   <div><div class="lab">실행되는 줄은 하나뿐</div><div class="term">grade = "B"</div></div>
+   <div class="arrow">↓ print(grade)</div>
+   <div><div class="lab">출력</div><div class="term">B</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li><code>if</code> · <code>elif</code> · <code>else</code>와 들여쓰기로 갈림길을 만들 수 있다.</li>
+     <li>조건을 검사하는 순서에 따라 결과가 달라지는 이유를 설명할 수 있다.</li>
+     <li>중첩 조건과 <code>and</code> · <code>or</code>를 서로 바꿔 쓸 수 있다.</li>
+     <li>0, 빈 문자열처럼 거짓으로 읽히는 값을 구분할 수 있다.</li>
+     <li>조건 표현식 <code>A if 조건 else B</code>를 쓸 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · if·elif·else·중첩</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 추적·빈칸</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>6차시와 연결</strong>비교 · 논리 연산자로 만든 True / False가 오늘의 재료예요. 6차시에 <code>int(leap)</code>로 풀었던 윤년을 if로 다시 풀어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 if 구조 -->
+<section class="slide" aria-label="if 문의 구조">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>if</div>
+  <h2><code>if</code>: 조건이 참일 때만 실행한다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">age = <span class="f">int</span>(input())
+<span class="k">if</span> age &gt;= <span class="n">14</span>:              <span class="c"># ① 조건 끝에 콜론</span>
+    print(<span class="s">"입장 가능"</span>)       <span class="c"># ② 4칸 들여쓰기 = 블록</span>
+    print(<span class="s">"즐거운 관람!"</span>)
+print(<span class="s">"안녕히 가세요"</span>)        <span class="c"># ③ 들여쓰기 끝 = if 밖</span></pre>
+    <div class="call"><strong>블록</strong>같은 깊이로 들여쓴 줄들이 한 덩어리예요. 조건이 참이면 블록 전체를 실행하고, 거짓이면 블록 전체를 건너뛰어요.</div>
+   </div>
+   <div>
+    <div class="fc" aria-label="if 흐름도">
+     <div class="n">age = 16</div><div class="a">↓</div>
+     <div class="n d">age &gt;= 14 ?</div>
+     <div class="row2">
+      <div><span class="t">True</span><div class="n">입장 가능<br>즐거운 관람!</div></div>
+      <div><span class="f">False</span><small>블록을 건너뜀</small></div>
+     </div>
+     <div class="a">↓</div><div class="n">안녕히 가세요</div>
+    </div>
+    <div class="call warn"><strong>들여쓰기가 곧 문법</strong>다른 언어는 <code>{ }</code>로 블록을 묶지만 파이썬은 들여쓰기로 묶어요. 공백 4칸을 쓰고, 탭과 공백을 섞지 마세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 if else / elif -->
+<section class="slide" aria-label="else와 elif">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>if</div>
+  <h2><code>else</code>와 <code>elif</code>: 둘 중 하나, 여럿 중 하나</h2>
+  <div class="grid2">
+   <div>
+    <h3>둘 중 하나: if · else</h3>
+<pre class="code">n = <span class="f">int</span>(input())
+<span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span>:
+    print(<span class="s">"짝수"</span>)
+<span class="k">else</span>:
+    print(<span class="s">"홀수"</span>)</pre>
+    <h3>여럿 중 하나: if · elif · else</h3>
+<pre class="code"><span class="k">if</span> x &gt; <span class="n">0</span>:
+    print(<span class="s">"양수"</span>)
+<span class="k">elif</span> x == <span class="n">0</span>:
+    print(<span class="s">"영"</span>)
+<span class="k">else</span>:
+    print(<span class="s">"음수"</span>)</pre>
+   </div>
+   <div>
+    <div class="call"><strong>딱 하나만 실행</strong>위에서부터 조건을 검사하다가 <strong>처음으로 참인 곳 하나</strong>만 실행하고 나머지는 모두 건너뛰어요. 아무것도 참이 아니면 <code>else</code>를 실행해요.</div>
+    <div class="call tip"><strong>elif는 몇 개든</strong><code>elif</code>는 else if의 줄임말이에요. 원하는 만큼 이어 붙일 수 있고, <code>else</code>는 없어도 돼요.</div>
+    <div class="call warn"><strong>if를 여러 번 쓰면 다르다</strong><code>if</code> · <code>if</code> · <code>if</code>로 쓰면 각각 따로 검사해서 여러 개가 실행될 수 있어요. 하나만 고르려면 <code>elif</code>를 써요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 실행 따라가기: 학점 -->
+<section class="slide" aria-label="예시 프로그래밍: 학점 계산">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>점수를 학점으로: 어떤 줄을 건너뛸까?</h2>
+  <p>주황 줄이 지금 실행하는 줄이에요. 건너뛰는 줄은 한 번도 주황이 되지 않아요. 변수 칸에 조건을 검사한 결과도 함께 보여요.</p>
+  <div id="run1"></div>
+  <div class="call"><strong>짝과 함께 30초</strong>조건 순서를 거꾸로 해서 <code>score &gt;= 70</code>을 맨 위에 두면 85점은 무슨 학점이 될까요?</div>
+ </div>
+</section>
+
+<!-- 6 순서가 중요 -->
+<section class="slide" aria-label="조건의 순서">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>if</div>
+  <h2>조건의 순서가 결과를 바꾼다</h2>
+  <div class="grid2">
+   <div>
+    <h3 class="f" style="color:var(--org)">✗ 넓은 조건이 먼저</h3>
+<pre class="code"><span class="k">if</span> score &gt;= <span class="n">70</span>:
+    grade = <span class="s">"C"</span>      <span class="c"># 95점도 여기서 끝!</span>
+<span class="k">elif</span> score &gt;= <span class="n">80</span>:
+    grade = <span class="s">"B"</span>      <span class="c"># 절대 오지 않음</span>
+<span class="k">elif</span> score &gt;= <span class="n">90</span>:
+    grade = <span class="s">"A"</span>      <span class="c"># 절대 오지 않음</span></pre>
+   </div>
+   <div>
+    <h3 style="color:var(--grn)">✓ 좁은 조건이 먼저</h3>
+<pre class="code"><span class="k">if</span> score &gt;= <span class="n">90</span>:
+    grade = <span class="s">"A"</span>
+<span class="k">elif</span> score &gt;= <span class="n">80</span>:    <span class="c"># 이미 90 미만이 보장됨</span>
+    grade = <span class="s">"B"</span>
+<span class="k">elif</span> score &gt;= <span class="n">70</span>:
+    grade = <span class="s">"C"</span></pre>
+    <div class="call tip"><strong>elif의 숨은 조건</strong>elif까지 왔다는 것은 위의 조건이 모두 거짓이었다는 뜻이에요. 그래서 <code>80 &lt;= score &lt; 90</code>이라고 다시 쓸 필요가 없어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 조건 따라가기">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>조건 따라가기</div>
+  <h2>x 값마다 무엇이 출력될까요?</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">if</span> x &gt; <span class="n">10</span>:
+    print(<span class="s">"big"</span>)
+<span class="k">elif</span> x &gt; <span class="n">5</span>:
+    print(<span class="s">"mid"</span>)
+<span class="k">elif</span> x == <span class="n">5</span>:
+    print(<span class="s">"five"</span>)
+<span class="k">else</span>:
+    print(<span class="s">"small"</span>)</pre>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>x</th><th>출력</th></tr></thead>
+     <tbody>
+      <tr><td class="mono">12</td><td><input class="fill" data-a="big" aria-label="x=12"></td></tr>
+      <tr><td class="mono">10</td><td><input class="fill" data-a="mid" aria-label="x=10"></td></tr>
+      <tr><td class="mono">5</td><td><input class="fill" data-a="five" aria-label="x=5"></td></tr>
+      <tr><td class="mono">6</td><td><input class="fill" data-a="mid" aria-label="x=6"></td></tr>
+      <tr><td class="mono">5.5</td><td><input class="fill" data-a="mid" aria-label="x=5.5"></td></tr>
+      <tr><td class="mono">-1</td><td><input class="fill" data-a="small" aria-label="x=-1"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+  </div>
+  <details class="box"><summary>채점 후 펼쳐 보기: x = 10이 왜 mid일까?</summary><p><code>10 &gt; 10</code>은 거짓이에요. 경계값(딱 10, 딱 5)에서 <code>&gt;</code>와 <code>&gt;=</code>를 헷갈리는 실수가 백준 오답의 단골이에요.</p></details>
+ </div>
+</section>
+
+<!-- 8 중첩 조건 -->
+<section class="slide" aria-label="중첩 조건">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>중첩과 논리</div>
+  <h2>중첩 조건: if 안의 if</h2>
+  <div class="grid2">
+   <div>
+    <h3>중첩으로 쓴 윤년</h3>
+<pre class="code"><span class="k">if</span> y % <span class="n">4</span> == <span class="n">0</span>:
+    <span class="k">if</span> y % <span class="n">100</span> != <span class="n">0</span> <span class="k">or</span> y % <span class="n">400</span> == <span class="n">0</span>:
+        print(<span class="n">1</span>)
+    <span class="k">else</span>:
+        print(<span class="n">0</span>)
+<span class="k">else</span>:
+    print(<span class="n">0</span>)</pre>
+    <h3>and · or로 한 줄에 (6차시)</h3>
+<pre class="code"><span class="k">if</span> (y % <span class="n">4</span> == <span class="n">0</span> <span class="k">and</span> y % <span class="n">100</span> != <span class="n">0</span>) <span class="k">or</span> y % <span class="n">400</span> == <span class="n">0</span>:
+    print(<span class="n">1</span>)
+<span class="k">else</span>:
+    print(<span class="n">0</span>)</pre>
+   </div>
+   <div>
+    <div class="call"><strong>어느 쪽이 좋을까?</strong>둘 다 맞아요. 단계별로 따져야 할 때는 중첩이 읽기 쉽고, 조건이 짧으면 and · or가 깔끔해요.</div>
+    <div class="call warn"><strong>else는 가장 가까운 if와 짝</strong>들여쓰기 깊이로 짝을 정해요. 안쪽 else와 바깥 else의 들여쓰기를 잘 맞추세요.</div>
+    <div class="call tip"><strong>깊어지면 줄이기</strong>중첩이 세 단계를 넘으면 읽기 힘들어요. and로 합치거나 elif로 펼칠 수 있는지 먼저 생각해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 사분면 stepper -->
+<section class="slide" aria-label="사분면 판단 단계별 보기">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>중첩과 논리</div>
+  <h2>점 (-3, 5)는 몇 사분면일까?</h2>
+  <div class="grid2">
+<pre class="code">x, y = <span class="n">-3</span>, <span class="n">5</span>
+<span class="k">if</span> x &gt; <span class="n">0</span>:
+    <span class="k">if</span> y &gt; <span class="n">0</span>:
+        print(<span class="n">1</span>)
+    <span class="k">else</span>:
+        print(<span class="n">4</span>)
+<span class="k">else</span>:
+    <span class="k">if</span> y &gt; <span class="n">0</span>:
+        print(<span class="n">2</span>)
+    <span class="k">else</span>:
+        print(<span class="n">3</span>)</pre>
+   <div class="stepper">
+    <div class="stage">
+     <div class="step"><div class="op">① x &gt; 0 ?</div>-3 &gt; 0 → <b class="f" style="color:var(--org)">False</b> → 바깥 else로</div>
+     <div class="step"><div class="op">② 바깥 else 안에서 y &gt; 0 ?</div>5 &gt; 0 → <b style="color:var(--grn)">True</b></div>
+     <div class="step"><div class="op">③ print(2)</div>출력 <code class="mono">2</code> · 나머지는 모두 건너뜀</div>
+     <div class="step"><div class="op">④ and로 펼치면</div><code>if x &gt; 0 and y &gt; 0: … elif x &lt; 0 and y &gt; 0: …</code> 처럼 네 갈래가 돼요.</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 참 거짓으로 읽히는 값 -->
+<section class="slide" aria-label="참과 거짓으로 읽히는 값">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>중첩과 논리</div>
+  <h2>if 뒤에는 bool이 아닌 값도 올 수 있다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">s = input()
+<span class="k">if</span> s:                 <span class="c"># 빈 문자열이 아니면</span>
+    print(<span class="s">"입력:"</span>, s)
+<span class="k">else</span>:
+    print(<span class="s">"아무것도 없어요"</span>)</pre>
+    <div class="call"><strong>거짓으로 읽히는 값 (falsy)</strong><code>False</code>, <code>0</code>, <code>0.0</code>, <code>""</code>(빈 문자열), <code>[]</code>(빈 리스트), <code>None</code>. 나머지는 모두 참이에요.</div>
+   </div>
+   <div>
+    <p><strong>if 블록이 실행되면 한 번 눌러 O, 건너뛰면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 조건 표현식 -->
+<section class="slide" aria-label="조건 표현식">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>짧게 쓰기</div>
+  <h2>조건 표현식: <code>A if 조건 else B</code></h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="c"># 네 줄짜리 if · else를</span>
+<span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span>:
+    kind = <span class="s">"짝수"</span>
+<span class="k">else</span>:
+    kind = <span class="s">"홀수"</span>
+
+<span class="c"># 한 줄로</span>
+kind = <span class="s">"짝수"</span> <span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span> <span class="k">else</span> <span class="s">"홀수"</span></pre>
+<pre class="code">big = a <span class="k">if</span> a &gt; b <span class="k">else</span> b     <span class="c"># 더 큰 값</span>
+big = max(a, b)               <span class="c"># 같은 일을 하는 내장 함수</span>
+dist = abs(a - b)             <span class="c"># 차이의 절댓값</span></pre>
+   </div>
+   <div>
+    <div class="call"><strong>값을 고르는 식</strong>조건 표현식은 '문장'이 아니라 '값'이에요. 그래서 대입이나 print 안에 바로 쓸 수 있어요.</div>
+    <div class="call tip"><strong>내장 함수로 if 줄이기</strong><code>max</code>, <code>min</code>, <code>abs</code>는 안에서 조건을 검사해 줘요. 백준 '직사각형에서 탈출'은 if 없이 <code>min</code> 하나로 풀려요.</div>
+    <div class="call warn"><strong>너무 길면 if 문으로</strong>조건 표현식을 겹쳐 쓰면 읽기 어려워요. 갈래가 셋 이상이면 elif를 쓰세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ② 빈칸 -->
+<section class="slide" aria-label="손으로 채우기: 빈칸 코드">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>빈칸 코드 완성</div>
+  <h2>빈칸을 채워 코드를 완성하세요</h2>
+  <div class="grid2">
+   <div>
+    <h3>문제 A · 두 수 비교하기 (백준 1330번 형식)</h3>
+<pre class="code">a, b = map(<span class="f">int</span>, input().split())
+<span class="k">if</span> a &gt; b:
+    print(<span class="s">"&gt;"</span>)
+<input class="blank fill" data-a="elif" aria-label="빈칸 1"> a &lt; b:
+    print(<span class="s">"&lt;"</span>)
+<input class="blank fill" data-a="else" aria-label="빈칸 2">:
+    print(<span class="s">"=="</span>)</pre>
+    <h3>문제 B · 1사분면 판단</h3>
+<pre class="code"><span class="k">if</span> x &gt; <span class="n">0</span> <input class="blank fill" data-a="and" aria-label="빈칸 3"> y &gt; <span class="n">0</span>:
+    print(<span class="n">1</span>)</pre>
+   </div>
+   <div>
+    <h3>문제 C · 한 줄로 짝홀</h3>
+<pre class="code">print(<span class="s">"even"</span> <input class="blank fill" data-a="if" aria-label="빈칸 4"> n % <span class="n">2</span> == <span class="n">0</span> <input class="blank fill" data-a="else" aria-label="빈칸 5"> <span class="s">"odd"</span>)</pre>
+    <h3>문제 D · 시험 성적 (백준 9498번 형식)</h3>
+<pre class="code"><span class="k">if</span> s &gt;= <span class="n">90</span>: print(<span class="s">"A"</span>)
+<span class="k">elif</span> s &gt;= <input class="blank narrow fill" data-a="80" aria-label="빈칸 6">: print(<span class="s">"B"</span>)
+<span class="k">elif</span> s &gt;= <span class="n">70</span>: print(<span class="s">"C"</span>)
+<span class="k">elif</span> s &gt;= <span class="n">60</span>: print(<span class="s">"D"</span>)
+<span class="k">else</span>: print(<span class="s">"F"</span>)</pre>
+    <p class="small muted">블록이 한 줄이면 콜론 뒤에 바로 써도 돼요.</p>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 자주 하는 실수 -->
+<section class="slide" aria-label="자주 하는 실수">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>짧게 쓰기</div>
+  <h2>조건문에서 자주 만나는 에러</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">if</span> x &gt; <span class="n">0</span>                <span class="c"># 콜론 빠짐</span>
+<span class="c">SyntaxError: expected ':'</span>
+
+<span class="k">if</span> x = <span class="n">0</span>:              <span class="c"># 대입 = 과 비교 ==</span>
+<span class="c">SyntaxError: invalid syntax</span>
+
+<span class="k">if</span> x &gt; <span class="n">0</span>:
+print(<span class="s">"양수"</span>)            <span class="c"># 들여쓰기 없음</span>
+<span class="c">IndentationError: expected an indented block</span>
+
+<span class="k">if</span> x &gt; <span class="n">0</span>:
+    print(<span class="s">"a"</span>)
+      print(<span class="s">"b"</span>)        <span class="c"># 깊이가 다름</span>
+<span class="c">IndentationError: unexpected indent</span></pre>
+   <div>
+    <div class="call warn"><strong>else 뒤에는 조건이 없다</strong><code>else x &lt; 0:</code>은 에러예요. 조건이 필요하면 <code>elif</code>를 써요.</div>
+    <div class="call tip"><strong>편집기의 도움 받기</strong>IDLE과 VS Code는 콜론 뒤에서 Enter를 누르면 자동으로 4칸 들여써 줘요. 블록을 끝낼 때는 Backspace로 한 단계 내어 써요.</div>
+    <div class="call"><strong>백준에서는</strong>이런 문법 에러는 '컴파일 에러'로 나와요. 1차시에 배운 결과 메시지 표를 떠올려 보세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 예시 프로그래밍 2: 알람 시계 -->
+<section class="slide" aria-label="예시 프로그래밍: 알람 시계">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>알람을 45분 앞당기기 (백준 2884번)</h2>
+  <p>입력 <code class="mono">0 30</code>은 밤 12시 30분이에요. 분이 음수가 되면 한 시간을 빌려 오고, 시가 음수가 되면 전날 23시로 돌아가요.</p>
+  <div id="run2"></div>
+  <div class="call"><strong>짝과 함께 30초</strong>6차시 방식처럼 하루를 분으로 바꿔 <code>(h * 60 + m - 45) % 1440</code>으로 풀면 if 없이도 될까요?</div>
+ </div>
+</section>
+
+<!-- 15 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 코드 읽기">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>코드 읽기</div>
+  <h2>입력에 따라 출력을 예측하세요</h2>
+  <div class="grid2">
+<pre class="code">a, b = map(<span class="f">int</span>, input().split())
+<span class="k">if</span> a == b:
+    print(<span class="s">"same"</span>)
+<span class="k">elif</span> a &gt; b <span class="k">and</span> a % <span class="n">2</span> == <span class="n">0</span>:
+    print(<span class="s">"even-big"</span>)
+<span class="k">elif</span> a &gt; b:
+    print(<span class="s">"odd-big"</span>)
+<span class="k">else</span>:
+    print(max(a, b) - min(a, b))</pre>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>입력</th><th>출력</th></tr></thead>
+     <tbody>
+      <tr><td class="mono">4 4</td><td><input class="fill w9" data-a="same" aria-label="4 4"></td></tr>
+      <tr><td class="mono">8 3</td><td><input class="fill w9" data-a="even-big" aria-label="8 3"></td></tr>
+      <tr><td class="mono">7 3</td><td><input class="fill w9" data-a="odd-big" aria-label="7 3"></td></tr>
+      <tr><td class="mono">2 9</td><td><input class="fill w9" data-a="7" aria-label="2 9"></td></tr>
+      <tr><td class="mono">-2 -5</td><td><input class="fill w9" data-a="even-big" aria-label="-2 -5"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 16 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">문제 이름을 누르면 acmicpc.net 문제 페이지가 열려요. 경계값(딱 같은 값, 0, 음수)을 넣어 직접 시험해 본 뒤 제출하세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 17 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>구조</h3><code>if 조건:</code> + 4칸 들여쓰기<br>처음 참인 곳 하나만 실행</div>
+   <div><h3>순서</h3>좁은 조건을 먼저<br>elif는 위가 모두 거짓일 때만</div>
+   <div><h3>참 거짓</h3>0, "", [], None은 거짓<br>"0"과 " "는 참</div>
+   <div><h3>짧게</h3><code>A if 조건 else B</code><br><code>max</code> <code>min</code> <code>abs</code></div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 8차시 while 반복</strong>조건이 참인 동안 계속 반복해요. 2차시에 손으로 했던 '2로 나누고 나머지 모으기'를 드디어 코드로 만들어요.</div>
+  <div class="call tip"><strong>과제</strong>백준 '응용' 2문제 이상 맞히기. 틀린 제출이 있으면 어떤 경계값에서 틀렸는지 한 줄씩 적어 오기.</div>
+ </div>
+</section>
+
+<!-- 18 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 5장: 학점 계산 실행 따라가기 (건너뛰는 줄은 표시되지 않아요) */
+PY.runner('#run1', {
+  code: ['score = int(input())','if score >= 90:','    grade = "A"','elif score >= 80:','    grade = "B"','elif score >= 70:','    grade = "C"','else:','    grade = "F"','print(grade)'],
+  input: '85',
+  steps: [
+   [0,'score = 85',null],
+   [1,'score = 85\n85 >= 90 → False',null],
+   [3,'score = 85\n85 >= 80 → True',null],
+   [4,'score = 85\ngrade = "B"',null],
+   [9,null,'B']
+  ]
+});
+
+/* 10장: if 블록이 실행되면 O (1), 건너뛰면 X (0) */
+PY.chips('#chips', [['if 0:',0],['if -1:',1],['if "":',0],['if "0":',1],['if " ":',1],['if 0.0:',0],['if []:',0],['if None:',0],['if "False":',1],['if 3 > 2:',1]]);
+
+/* 14장: 알람 시계 */
+PY.runner('#run2', {
+  code: ['h, m = map(int, input().split())','m -= 45','if m < 0:','    m += 60','    h -= 1','    if h < 0:','        h = 23','print(h, m)'],
+  input: '0 30',
+  steps: [
+   [0,'h = 0, m = 30',null],
+   [1,'h = 0, m = -15',null],
+   [2,'h = 0, m = -15\n-15 < 0 → True',null],
+   [3,'h = 0, m = 45',null],
+   [4,'h = -1, m = 45',null],
+   [5,'h = -1, m = 45\n-1 < 0 → True',null],
+   [6,'h = 23, m = 45',null],
+   [7,null,'23 45']
+  ]
+});
+
+/* 16장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[1330,'두 수 비교하기','if · elif · else 세 갈래'],[9498,'시험 성적','좁은 조건부터 elif로'],[2753,'윤년','6차시 식을 if로 다시'],[14681,'사분면 고르기','두 줄 입력 · and로 네 갈래']]],
+ ['응용','var(--org)',[[2884,'알람 시계','분이 음수면 한 시간 빌리기'],[2480,'주사위 세개','같은 눈이 몇 개인지부터 나누기'],[10817,'세 수','두 번째로 큰 수 · 조건 또는 정렬']]],
+ ['도전','var(--pur)',[[1085,'직사각형에서 탈출','if 없이 min 하나로'],[1712,'손익분기점','이익이 생길 수 없는 경우 먼저 거르기']]]
+]);
+
+/* 18장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>
