@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15차시 함수 1</title>
+<meta name="claude:search" content="파이썬 기초 15차시 '함수 1' 수업용 슬라이드 덱입니다. 같은 코드를 이름 붙여 다시 쓰는 함수, def로 정의하고 호출할 때 실행 흐름이 옮겨 가는 모습, 매개변수와 인자, return과 print의 차이, None, 기본값과 키워드 인자, 지역 변수와 전역 변수의 범위(스코프), 리스트를 인자로 넘길 때의 주의점, 이전 차시 문제를 함수로 쪼개기를 다룹니다. 실행 따라가기, 손으로 채우는 함수 결과와 스코프 예측, 소수 함수 빈칸 코드, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.anat{font:600 19px/1.9 "JetBrains Mono",monospace;background:#1e1b2e;color:#eee;border-radius:12px;padding:12px 18px;margin:8px 0}
+.anat b{padding:2px 6px;border-radius:6px;font-weight:700}
+.anat .a1{background:#5b3fd6}.anat .a2{background:#b5541a}.anat .a3{background:#1d7a55}.anat .a4{background:#7a2b6b}
+.leg{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.leg span{padding:3px 8px;border-radius:6px;color:#fff}
+.mt{width:100%;border-collapse:collapse}
+.mt td,.mt th{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="15">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 5단원 함수와 활용</div>
+   <h1>15차시<br>함수 1</h1>
+   <p class="sub">코드에 이름을 붙여 다시 쓰기: def, 매개변수와 반환값, 변수의 범위</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 10문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="함수 정의와 호출 흐름">
+   <div><div class="lab">한 번 정의</div><div class="term">def is_prime(n):<br>&nbsp;&nbsp;&nbsp;&nbsp;…<br>&nbsp;&nbsp;&nbsp;&nbsp;return True</div></div>
+   <div class="arrow">↓ 이름만 불러서 몇 번이고</div>
+   <div><div class="lab">호출</div><div class="term">is_prime(97) → True<br>is_prime(91) → False</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>def로 함수를 정의하고 호출할 수 있다.</li>
+     <li>함수를 부를 때 실행 흐름이 어떻게 옮겨 가는지 설명할 수 있다.</li>
+     <li>return과 print의 차이, None의 뜻을 설명할 수 있다.</li>
+     <li>기본값 매개변수와 키워드 인자를 쓸 수 있다.</li>
+     <li>지역 변수와 전역 변수의 범위를 구분할 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · def·return·스코프</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 함수로 쪼개기</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>print, len, int, max도 누군가 만든 함수예요. 오늘은 10차시의 소수 판별과 최대공약수를 내 함수로 만들어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 왜 함수 -->
+<section class="slide" aria-label="왜 함수가 필요할까">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>def</div>
+  <h2>같은 코드를 세 번 쓰지 말고, 이름을 붙여 한 번만</h2>
+  <div class="grid2">
+   <div>
+    <h3>함수 없이</h3>
+<pre class="code">x, y = <span class="n">48</span>, <span class="n">18</span>
+<span class="k">while</span> y: x, y = y, x % y
+print(x)
+x, y = <span class="n">100</span>, <span class="n">75</span>
+<span class="k">while</span> y: x, y = y, x % y
+print(x)
+x, y = <span class="n">84</span>, <span class="n">36</span>
+<span class="k">while</span> y: x, y = y, x % y
+print(x)</pre>
+   </div>
+   <div>
+    <h3>함수로</h3>
+<pre class="code"><span class="k">def</span> <span class="f">gcd</span>(a, b):
+    <span class="k">while</span> b:
+        a, b = b, a % b
+    <span class="k">return</span> a
+
+print(gcd(<span class="n">48</span>, <span class="n">18</span>))     <span class="c"># 6</span>
+print(gcd(<span class="n">100</span>, <span class="n">75</span>))    <span class="c"># 25</span>
+print(gcd(<span class="n">84</span>, <span class="n">36</span>))     <span class="c"># 12</span>
+print(<span class="n">48</span> * <span class="n">18</span> // gcd(<span class="n">48</span>, <span class="n">18</span>))   <span class="c"># 최소공배수 144</span></pre>
+    <div class="call"><strong>함수의 좋은 점</strong>① 다시 쓰기 ② 고칠 곳이 한 군데 ③ 이름만 봐도 무슨 일을 하는지 보임 ④ 큰 문제를 작은 조각으로 나누기</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 def 구조 -->
+<section class="slide" aria-label="함수의 구조">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>def</div>
+  <h2>함수의 구조: 이름, 매개변수, 몸통, 반환값</h2>
+  <div class="anat" aria-label="함수 구조 그림"><b class="a1">def</b> <b class="a2">area</b>(<b class="a3">w, h</b>):<br>&nbsp;&nbsp;&nbsp;&nbsp;s = w * h<br>&nbsp;&nbsp;&nbsp;&nbsp;<b class="a4">return s</b><br><br>a = area(<b class="a3">3, 4</b>)&nbsp;&nbsp;&nbsp;<span style="color:#8c88a8"># a = 12</span></div>
+  <div class="leg"><span style="background:#5b3fd6">정의한다는 표시</span><span style="background:#b5541a">함수 이름</span><span style="background:#1d7a55">매개변수 ← 인자</span><span style="background:#7a2b6b">돌려줄 값</span></div>
+  <div class="grid2" style="margin-top:12px">
+   <div class="call"><strong>매개변수와 인자</strong>정의할 때 괄호 안의 이름(w, h)은 <strong>매개변수</strong>, 부를 때 넣는 실제 값(3, 4)은 <strong>인자</strong>예요. 부르면 <code>w = 3</code>, <code>h = 4</code>가 먼저 일어나요.</div>
+   <div class="call warn"><strong>정의는 실행이 아니다</strong>def 블록은 '이런 함수가 있다'고 등록만 해요. 몸통은 호출할 때 실행돼요. 그래서 호출보다 정의가 <strong>위에</strong> 있어야 해요.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 실행 따라가기 -->
+<section class="slide" aria-label="예시 프로그래밍: 함수 호출 흐름">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>호출하면 함수로 갔다가, return에서 돌아온다</h2>
+  <p>실행 줄이 5번 줄에서 1번 줄로 뛰어올랐다가 다시 내려오는 모습을 보세요. 함수 안의 w, h, s는 호출할 때마다 새로 생겨요.</p>
+  <div id="run1"></div>
+ </div>
+</section>
+
+<!-- 6 return vs print -->
+<section class="slide" aria-label="return과 print">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>return</div>
+  <h2><code>return</code>은 값을 돌려주고, <code>print</code>는 화면에 보여 줄 뿐</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">def</span> <span class="f">add_p</span>(a, b):
+    print(a + b)        <span class="c"># 보여 주기만</span>
+
+<span class="k">def</span> <span class="f">add_r</span>(a, b):
+    <span class="k">return</span> a + b       <span class="c"># 돌려주기</span>
+
+x = add_p(<span class="n">2</span>, <span class="n">3</span>)        <span class="c"># 화면에 5</span>
+print(x)               <span class="c"># None</span>
+y = add_r(<span class="n">2</span>, <span class="n">3</span>)        <span class="c"># 화면에 아무것도 없음</span>
+print(y * <span class="n">10</span>)          <span class="c"># 50</span>
+
+<span class="c"># return은 그 자리에서 함수를 끝낸다</span>
+<span class="k">def</span> <span class="f">sign</span>(n):
+    <span class="k">if</span> n &lt; <span class="n">0</span>:
+        <span class="k">return</span> <span class="s">"음수"</span>
+    <span class="k">return</span> <span class="s">"양수 또는 0"</span>
+
+<span class="c"># 여러 값을 돌려주면 튜플</span>
+<span class="k">def</span> <span class="f">qr</span>(a, b):
+    <span class="k">return</span> a // b, a % b
+q, r = qr(<span class="n">17</span>, <span class="n">5</span>)          <span class="c"># 3 2</span></pre>
+   <div>
+    <div class="call"><strong>None</strong>return이 없거나 <code>return</code>만 쓰면 함수는 <code>None</code>(값 없음)을 돌려줘요. 12차시 <code>a.sort()</code>가 None이었던 이유예요.</div>
+    <div class="call tip"><strong>계산하는 함수는 return</strong>돌려받은 값은 다시 더하고, 비교하고, 다른 함수에 넣을 수 있어요. 출력은 마지막에 한 번만.</div>
+    <div class="call"><strong>14차시 튜플</strong><code>return a // b, a % b</code>는 튜플 하나를 돌려주고, 받는 쪽에서 풀어 담아요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 함수 결과">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>함수 결과</div>
+  <h2>호출 결과는? (값이 없으면 None)</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">def</span> <span class="f">f</span>(x):
+    <span class="k">return</span> x * <span class="n">2</span> + <span class="n">1</span>
+
+<span class="k">def</span> <span class="f">g</span>(a, b):
+    <span class="k">return</span> a <span class="k">if</span> a &gt; b <span class="k">else</span> b
+
+<span class="k">def</span> <span class="f">h</span>(n):
+    print(n)
+
+<span class="k">def</span> <span class="f">two</span>(a, b):
+    <span class="k">return</span> a // b, a % b</pre>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>코드</th><th>결과</th></tr></thead>
+     <tbody>
+      <tr><td><code>f(3)</code></td><td><input class="fill" data-a="7" aria-label="1번"></td></tr>
+      <tr><td><code>f(f(1))</code></td><td><input class="fill" data-a="7" aria-label="2번"></td></tr>
+      <tr><td><code>g(3, 8)</code></td><td><input class="fill" data-a="8" aria-label="3번"></td></tr>
+      <tr><td><code>x = h(5)</code> 뒤 x의 값</td><td><input class="fill" data-a="None" data-exact="1" aria-label="4번"></td></tr>
+      <tr><td><code>two(17, 5)</code></td><td><input class="fill" data-a="(3, 2)|(3,2)" aria-label="5번"></td></tr>
+      <tr><td><code>g(f(2), 4)</code></td><td><input class="fill" data-a="5" aria-label="6번"></td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>2번: 안쪽부터 f(1) = 3, f(3) = 7. 4번: h는 5를 화면에 출력하지만 돌려주는 값이 없어 x는 None. 6번: f(2) = 5, g(5, 4) = 5.</p></details>
+ </div>
+</section>
+
+<!-- 8 매개변수 -->
+<section class="slide" aria-label="기본값과 키워드 인자">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>return</div>
+  <h2>기본값 매개변수와 키워드 인자</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">def</span> <span class="f">power</span>(base, exp=<span class="n">2</span>):    <span class="c"># exp를 안 주면 2</span>
+    <span class="k">return</span> base ** exp
+
+power(<span class="n">5</span>)             <span class="c"># 25</span>
+power(<span class="n">2</span>, <span class="n">10</span>)         <span class="c"># 1024</span>
+power(exp=<span class="n">3</span>, base=<span class="n">2</span>)  <span class="c"># 8  이름을 붙이면 순서 상관없음</span>
+
+<span class="c"># 이미 써 본 키워드 인자들</span>
+print(<span class="n">1</span>, <span class="n">2</span>, sep=<span class="s">"-"</span>, end=<span class="s">"!\n"</span>)   <span class="c"># 1-2!</span>
+int(<span class="s">"ff"</span>, base=<span class="n">16</span>)                <span class="c"># 255 (2차시)</span>
+a.sort(reverse=<span class="k">True</span>)               <span class="c"># 12차시</span></pre>
+   <div>
+    <div class="call"><strong>규칙</strong>기본값이 있는 매개변수는 기본값이 없는 것보다 <strong>뒤에</strong> 써요. <code>def f(a=1, b):</code>는 SyntaxError예요.</div>
+    <div class="call tip"><strong>키워드 인자</strong><code>이름=값</code>으로 넘기면 무엇을 넘기는지 읽기 쉬워요. print의 sep, end가 바로 기본값이 있는 매개변수였어요(sep=" ", end="\n").</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 스코프 -->
+<section class="slide" aria-label="변수의 범위">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>스코프</div>
+  <h2>함수 안에서 만든 변수는 함수 안에서만 산다</h2>
+  <div class="grid2">
+<pre class="code">x = <span class="n">10</span>              <span class="c"># 전역 변수</span>
+
+<span class="k">def</span> <span class="f">f</span>():
+    x = <span class="n">5</span>           <span class="c"># 지역 변수 (밖의 x와 다른 변수)</span>
+    y = <span class="n">3</span>           <span class="c"># 지역 변수</span>
+    <span class="k">return</span> x + y
+
+print(f())         <span class="c"># 8</span>
+print(x)           <span class="c"># 10  밖의 x는 그대로</span>
+print(y)           <span class="c"># NameError  y는 함수가 끝나면 사라짐</span>
+
+<span class="k">def</span> <span class="f">g</span>():
+    <span class="k">return</span> x * <span class="n">2</span>    <span class="c"># 읽기만 하면 밖의 x를 씀 → 20</span></pre>
+   <div>
+    <div class="call"><strong>지역과 전역</strong>함수 안에서 값을 넣은(=) 변수는 그 함수만의 <strong>지역 변수</strong>예요. 호출이 끝나면 사라져요. 밖의 같은 이름 변수와는 상관없어요.</div>
+    <div class="call warn"><strong>global은 되도록 쓰지 않기</strong><code>global x</code>를 쓰면 함수 안에서 밖의 x를 바꿀 수 있지만, 어디서 바뀌었는지 찾기 어려워져요. 필요한 값은 <strong>매개변수로 받고 return으로 돌려주세요</strong>.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 스코프 예측">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>스코프 예측</div>
+  <h2>마지막 print의 출력은? (에러면 에러)</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>출력</th></tr></thead>
+    <tbody>
+     <tr><td><code>x = 10</code><br><code>def f(): x = 5</code><br><code>f(); print(x)</code></td><td><input class="fill" data-a="10" aria-label="1번"></td></tr>
+     <tr><td><code>def g(): y = 3</code><br><code>g(); print(y)</code></td><td><input class="fill" data-a="에러|nameerror" aria-label="2번"></td></tr>
+     <tr><td><code>def inc(n): n += 1</code><br><code>k = 1; inc(k); print(k)</code></td><td><input class="fill" data-a="1" aria-label="3번"></td></tr>
+     <tr><td><code>def add(lst): lst.append(2)</code><br><code>a = [1]; add(a); print(len(a))</code></td><td><input class="fill" data-a="2" aria-label="4번"></td></tr>
+     <tr><td><code>n = 3</code><br><code>def t(): return n * n</code><br><code>print(t())</code></td><td><input class="fill" data-a="9" aria-label="5번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>3번과 4번을 비교하세요. 정수 n은 새 값을 만들어 지역 변수에 넣을 뿐이라 k는 그대로예요. 리스트는 12차시 별칭처럼 <strong>같은 리스트</strong>가 넘어가서 append가 밖의 a를 바꿔요.</p></details>
+ </div>
+</section>
+
+<!-- 11 함수로 쪼개기 -->
+<section class="slide" aria-label="함수로 쪼개기">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>스코프</div>
+  <h2>큰 문제를 함수로 쪼개기: 셀프 넘버 (백준 4673)</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">def</span> <span class="f">d</span>(n):
+    <span class="s">"""n + 각 자리 수의 합"""</span>
+    <span class="k">return</span> n + sum(<span class="f">int</span>(c) <span class="k">for</span> c <span class="k">in</span> str(n))
+
+made = set()
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">10001</span>):
+    made.add(d(i))          <span class="c"># 생성자가 있는 수</span>
+
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">10001</span>):
+    <span class="k">if</span> i <span class="k">not</span> <span class="k">in</span> made:
+        print(i)</pre>
+   <div>
+    <div class="call"><strong>한 함수는 한 가지 일</strong>d(n)은 '다음 수 만들기'만 해요. 함수 이름만 보고 무슨 일을 하는지 알 수 있게 짓고, 첫 줄에 따옴표 세 개로 설명(독스트링)을 남겨요.</div>
+    <div class="call tip"><strong>8 ~ 14차시 총동원</strong>자릿수 합(8·11차시), 반복(9차시), 집합(14차시)을 함수 하나와 함께 써요. 함수가 있으면 각 조각을 따로 시험해 볼 수 있어요: <code>d(75)</code> → 87.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 소수 함수 빈칸">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>빈칸 코드 완성</div>
+  <h2>소수 판별 함수와 그 함수를 쓰는 함수</h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="k">def</span> <span class="f">is_prime</span>(n):
+    <span class="k">if</span> n &lt; <span class="n">2</span>:
+        <span class="k">return</span> <input class="blank fill" data-a="False" data-exact="1" aria-label="빈칸 1">
+    i = <span class="n">2</span>
+    <span class="k">while</span> i * i &lt;= n:
+        <span class="k">if</span> n % i == <span class="n">0</span>:
+            <input class="blank fill" data-a="return" aria-label="빈칸 2"> <span class="k">False</span>
+        i += <span class="n">1</span>
+    <span class="k">return</span> <span class="k">True</span>
+
+<span class="k">def</span> <span class="f">count_primes</span>(a, b):
+    c = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> <span class="f">range</span>(a, b + <span class="n">1</span>):
+        <span class="k">if</span> <input class="blank fill" data-a="is_prime" aria-label="빈칸 3">(x):
+            c += <span class="n">1</span>
+    <input class="blank fill" data-a="return" aria-label="빈칸 4"> c
+
+print(count_primes(<span class="n">1</span>, <span class="n">100</span>))   <span class="c"># 25</span></pre>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>break 대신 return</strong>10차시에는 깃발 변수와 break를 썼어요. 함수에서는 답이 정해지는 순간 바로 <code>return False</code>로 끝낼 수 있어 더 짧아요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>빈칸 4의 return이 for 안(8칸)에 있으면 첫 x만 보고 끝나 버려요. 들여쓰기가 4칸이라 반복이 다 끝난 뒤 실행돼요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 O/X -->
+<section class="slide" aria-label="출력이 None일까">
+ <div class="in">
+  <div class="kick"><b>정리 점검</b>O/X</div>
+  <h2>마지막에 None이 출력될까?</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>None이 출력되면 한 번 눌러 O, 아니면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>점검 방법</strong>return이 있나? return 뒤에 값이 있나? 원래 리스트를 바꾸는 메서드인가?</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p><code>print(print("a"))</code>는 a를 출력한 뒤 안쪽 print가 돌려준 None을 출력해요. <code>def h(x): x * 2</code>는 계산만 하고 return이 없어서 None이에요. 가장 흔한 실수예요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 백준 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">15596은 입력 없이 <strong>함수만</strong> 제출하는 문제예요. 나머지도 판별 · 계산은 함수로 나눠 보세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 15 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>def</h3><code>def 이름(매개변수):</code><br>정의는 위에, 호출은 아래</div>
+   <div><h3>return</h3>값을 돌려주고 즉시 끝<br>없으면 None · 여러 개면 튜플</div>
+   <div><h3>매개변수</h3>기본값 <code>exp=2</code><br>키워드 인자 <code>sep="-"</code></div>
+   <div><h3>스코프</h3>함수 안 변수는 함수 안에서만<br>리스트 인자는 밖에서도 바뀜</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 16차시 함수 2</strong>자기 자신을 부르는 재귀 함수, 이름 없는 함수 lambda, <code>sorted(key=)</code>로 원하는 기준 정렬, 모듈 가져오기를 배워요.</div>
+  <div class="call tip"><strong>과제</strong>8 ~ 14차시에 푼 백준 문제 하나를 골라 함수로 다시 짜 보기. 9020(골드바흐의 추측) 도전.</div>
+ </div>
+</section>
+
+<!-- 16 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 5장: 함수 호출 흐름 */
+PY.runner('#run1', {
+  code: ['def area(w, h):','    s = w * h','    return s','','a = area(3, 4)','b = area(5, 2)','print(a + b)'],
+  steps: [
+    [0, 'area 함수 등록 (몸통은 아직 실행 안 함)', null],
+    [4, 'area(3, 4) 호출 →', null],
+    [0, 'w = 3\nh = 4', null],
+    [1, 'w = 3\nh = 4\ns = 12', null],
+    [2, 'return 12 → 호출한 자리로', null],
+    [4, 'a = 12\n(w, h, s는 사라짐)', null],
+    [5, 'a = 12\narea(5, 2) 호출 →', null],
+    [0, 'a = 12\nw = 5\nh = 2', null],
+    [1, 'w = 5\nh = 2\ns = 10', null],
+    [2, 'return 10 → 호출한 자리로', null],
+    [5, 'a = 12\nb = 10', null],
+    [6, 'a + b = 22', '22']
+  ], speed: 1000 });
+
+/* 13장: None이 출력되면 O (1), 아니면 X (0) */
+PY.chips('#chips', [['print(len("abc"))',0],['def f(): pass · print(f())',1],['print(print("a"))',1],['x = [3, 1].sort() · print(x)',1],['print(sorted([3, 1]))',0],['def g(): return · print(g())',1],['print(max(1, 2))',0],['def h(x): x * 2 · print(h(3))',1]]);
+
+/* 14장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[15596,'정수 N개의 합','함수 solve(a)만 제출'],[4673,'셀프 넘버','d(n) 함수 + 집합'],[1065,'한수','is_hansu(n) 함수'],[2609,'최대공약수와 최소공배수','gcd 함수로 다시']]],
+ ['응용','var(--org)',[[4134,'다음 소수','is_prime + while'],[2581,'소수','is_prime으로 범위 검사'],[2231,'분해합','d(n) == N인 가장 작은 n']]],
+ ['도전','var(--pur)',[[9020,'골드바흐의 추측','가운데부터 두 소수 찾기'],[6588,'골드바흐의 추측','체 + 함수 · 시간 주의'],[4948,'베르트랑 공준','소수 개수 함수']]]
+]);
+
+/* 16장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

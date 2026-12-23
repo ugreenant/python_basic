@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17차시 파일과 예외 처리</title>
+<meta name="claude:search" content="파이썬 기초 17차시 '파일과 예외 처리' 수업용 슬라이드 덱입니다. open과 with로 파일 쓰기·읽기, 읽기·쓰기·덧붙이기 모드, UTF-8 인코딩, 쉼표로 나눈 CSV 성적표를 읽어 평균 내기, 지금까지 만난 에러의 종류, try·except·else·finally로 잘못된 입력과 없는 파일 처리하기, 입력 끝(EOF)까지 읽기를 다룹니다. 직접 고쳐 보는 CSV 분석 도구, 실행 따라가기, 손으로 채우는 파일과 예외 결과, 빈칸 코드, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.mt{width:100%;border-collapse:collapse}
+.mt td,.mt th{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+#csvIn{width:100%;height:170px;font:600 15px/1.5 "JetBrains Mono",monospace;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.csvT{border-collapse:collapse;font:600 15px "JetBrains Mono",monospace;margin:6px 0}
+.csvT td,.csvT th{border:1px solid var(--line);padding:4px 10px;text-align:center}
+.csvT th{background:var(--card)}
+.csvT td.bad{background:color-mix(in srgb,var(--org) 25%,var(--bg))}
+.csvT td.avg{color:var(--pur);font-weight:800}
+.file{font:600 15px/1.5 "JetBrains Mono",monospace;background:var(--card);border:2px dashed var(--mute);border-radius:10px;padding:8px 12px;white-space:pre}
+.file b{display:block;font-family:inherit;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="17">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 5단원 함수와 활용</div>
+   <h1>17차시<br>파일과 예외 처리</h1>
+   <p class="sub">파일로 데이터를 읽고 쓰고, 잘못된 입력에도 멈추지 않는 프로그램 만들기</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 9문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="CSV 성적표 처리 흐름">
+   <div><div class="lab">scores.csv</div><div class="term">이름,국어,수학<br>민지,90,80<br>준호,70,95</div></div>
+   <div class="arrow">↓ with open(…) as f · split(",") · try / except</div>
+   <div><div class="lab">출력</div><div class="term">민지 85.0<br>준호 82.5</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>with와 open으로 텍스트 파일을 쓰고 읽을 수 있다.</li>
+     <li>CSV 파일을 줄마다 나누어 표 데이터로 다룰 수 있다.</li>
+     <li>지금까지 만난 에러의 종류와 원인을 말할 수 있다.</li>
+     <li>try / except로 예외를 처리할 수 있다.</li>
+     <li>입력이 끝날 때까지(EOF) 읽는 프로그램을 만들 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · 파일·CSV·예외</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 성적표 분석</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>준비</strong>파일 실습은 내 컴퓨터의 IDLE나 VS Code에서 해요. 파이썬 파일과 같은 폴더에 텍스트 파일을 만들어 두세요. 4차시의 UTF-8이 다시 나와요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 파일 쓰기 -->
+<section class="slide" aria-label="파일 쓰기">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>파일</div>
+  <h2>파일 쓰기: <code>with open(이름, 모드) as f:</code></h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="k">with</span> open(<span class="s">"memo.txt"</span>, <span class="s">"w"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    f.write(<span class="s">"첫째 줄\n"</span>)        <span class="c"># 줄바꿈은 직접 \n</span>
+    f.write(<span class="s">"둘째 줄\n"</span>)
+    print(<span class="s">"셋째 줄"</span>, file=f)   <span class="c"># print로도 쓸 수 있음</span>
+<span class="c"># 블록이 끝나면 파일이 자동으로 닫힘</span>
+
+<span class="k">with</span> open(<span class="s">"memo.txt"</span>, <span class="s">"a"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    f.write(<span class="s">"덧붙인 줄\n"</span>)       <span class="c"># 끝에 이어 쓰기</span></pre>
+    <div class="file"><b>memo.txt</b>첫째 줄
+둘째 줄
+셋째 줄
+덧붙인 줄</div>
+   </div>
+   <div>
+    <div class="scroll">
+     <table class="mt">
+      <tr><th>모드</th><th>뜻</th><th>파일이 이미 있으면</th></tr>
+      <tr><td><code>"r"</code></td><td>읽기 (생략하면 r)</td><td>그대로 읽음 · 없으면 FileNotFoundError</td></tr>
+      <tr><td><code>"w"</code></td><td>쓰기</td><td><strong>내용을 지우고</strong> 새로 씀</td></tr>
+      <tr><td><code>"a"</code></td><td>덧붙이기</td><td>끝에 이어 씀</td></tr>
+     </table>
+    </div>
+    <div class="call warn"><strong>"w"는 조심</strong>열자마자 원래 내용이 사라져요. 기록을 쌓아 가려면 "a"를 써요.</div>
+    <div class="call tip"><strong>encoding="utf-8"</strong>한글이 깨지지 않게 4차시에 배운 UTF-8로 저장하라는 뜻이에요. 윈도에서는 빼면 다른 인코딩으로 저장될 수 있어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 파일 읽기 -->
+<section class="slide" aria-label="파일 읽기">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>파일</div>
+  <h2>파일 읽기: 통째로, 줄 목록으로, 한 줄씩</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">with</span> open(<span class="s">"fruit.txt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    text = f.read()          <span class="c"># 전체를 문자열 하나로</span>
+
+<span class="k">with</span> open(<span class="s">"fruit.txt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    lines = f.readlines()    <span class="c"># ['apple\n', 'banana\n', 'cherry\n']</span>
+
+<span class="k">with</span> open(<span class="s">"fruit.txt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    <span class="k">for</span> line <span class="k">in</span> f:           <span class="c"># 한 줄씩 (가장 많이 씀)</span>
+        word = line.strip()  <span class="c"># 끝의 \n 떼기</span>
+        print(word, len(word))</pre>
+   <div>
+    <div class="file"><b>fruit.txt</b>apple
+banana
+cherry</div>
+    <div class="call warn"><strong>줄 끝의 \n</strong>파일에서 읽은 줄에는 줄바꿈 <code>\n</code>이 붙어 있어요. 그대로 print하면 빈 줄이 하나씩 더 생기고, int로 바꾸거나 비교할 때 문제가 돼요. 11차시 <code>strip()</code>으로 떼요.</div>
+    <div class="call tip"><strong>input과 같은 모습</strong>파일의 한 줄은 <code>input()</code>으로 받은 한 줄과 같은 문자열이에요. 그동안 배운 split, map, int를 그대로 써요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 CSV -->
+<section class="slide" aria-label="CSV 파일">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>CSV</div>
+  <h2>CSV: 쉼표로 칸을 나눈 표 (엑셀에서 저장 가능)</h2>
+  <div class="grid2">
+   <div>
+    <div class="file"><b>scores.csv</b>이름,국어,수학
+민지,90,80
+준호,70,95
+서연,85,88</div>
+<pre class="code"><span class="k">with</span> open(<span class="s">"scores.csv"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    header = f.readline()            <span class="c"># 첫 줄(제목) 건너뛰기</span>
+    rows = []
+    <span class="k">for</span> line <span class="k">in</span> f:
+        name, kor, math = line.strip().split(<span class="s">","</span>)
+        rows.append((name, <span class="f">int</span>(kor), <span class="f">int</span>(math)))
+
+<span class="c"># 수학 점수 순으로 정렬 (16차시)</span>
+<span class="k">for</span> r <span class="k">in</span> sorted(rows, key=<span class="k">lambda</span> t: -t[<span class="n">2</span>]):
+    print(*r)</pre>
+   </div>
+   <div>
+    <div class="call"><strong>CSV = Comma-Separated Values</strong>한 줄이 표의 한 행, 쉼표가 칸의 경계예요. 엑셀, 구글 시트에서 'CSV로 저장'하면 이 모양이 돼요.</div>
+    <div class="call tip"><strong>csv 모듈</strong>칸 안에 쉼표가 들어 있는 복잡한 파일은 <code>import csv</code>의 <code>csv.reader(f)</code>를 쓰면 안전해요. 오늘은 원리를 위해 split으로 해요.</div>
+    <div class="call warn"><strong>숫자도 문자열</strong>split한 '90'은 문자열이에요. 계산 전에 int로!</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 CSV 도구 -->
+<section class="slide" aria-label="CSV 분석 도구">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>CSV</div>
+  <h2>직접 고쳐 보는 CSV 성적표</h2>
+  <div class="grid2">
+   <div>
+    <label for="csvIn" class="small muted">CSV 내용을 바꿔 보세요. 숫자가 아닌 칸을 넣으면 어떻게 될까요?</label>
+<textarea id="csvIn" spellcheck="false">이름,국어,수학,영어
+민지,90,80,95
+준호,70,95,85
+서연,85,88,결석
+도윤,100,72,90</textarea>
+   </div>
+   <div>
+    <div class="scroll" id="csvOut" aria-live="polite"></div>
+    <p class="small muted" id="csvNote"></p>
+   </div>
+  </div>
+  <div class="call"><strong>생각해 보기</strong>'결석' 칸을 int로 바꾸면 ValueError가 나서 프로그램이 멈춰요. 이 도구처럼 그 칸만 건너뛰고 계속하려면? 바로 다음에 배울 try / except가 답이에요.</div>
+ </div>
+</section>
+
+<!-- 7 실행 따라가기 -->
+<section class="slide" aria-label="예시 프로그래밍: CSV 평균">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>CSV를 한 줄씩 읽어 학생별 평균 내기</h2>
+  <div class="grid2" style="grid-template-columns:auto 1fr;align-items:start">
+   <div class="file"><b>scores.csv</b>이름,국어,수학
+민지,90,80
+준호,70,95</div>
+   <div id="run1"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 파일과 문자열">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>파일과 문자열</div>
+  <h2>fruit.txt (apple / banana / cherry, 줄마다 \n)를 읽을 때</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+     <tr><td><code>len(f.readlines())</code></td><td><input class="fill" data-a="3" aria-label="1번"></td></tr>
+     <tr><td><code>len(f.read())</code> (줄바꿈도 한 글자)</td><td><input class="fill" data-a="20" aria-label="2번"></td></tr>
+     <tr><td><code>[l.strip() for l in f][1]</code></td><td><input class="fill" data-a="banana" aria-label="3번"></td></tr>
+     <tr><td><code>"민지,90,80".split(",")[1]</code></td><td><input class="fill" data-a="90" aria-label="4번"></td></tr>
+     <tr><td><code>int("민지,90,80".split(",")[2]) + 1</code></td><td><input class="fill" data-a="81" aria-label="5번"></td></tr>
+     <tr><td><code>len("a,,b".split(","))</code></td><td><input class="fill" data-a="3" aria-label="6번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>2번: apple\n(6) + banana\n(7) + cherry\n(7) = 20. 6번: 쉼표 사이 빈칸도 빈 문자열 ''로 하나 세요 → ['a', '', 'b']. CSV의 빈칸이 이렇게 들어와요.</p></details>
+ </div>
+</section>
+
+<!-- 9 에러의 종류 -->
+<section class="slide" aria-label="지금까지 만난 에러">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>예외 처리</div>
+  <h2>지금까지 만난 에러(예외)들</h2>
+  <div class="scroll">
+   <table class="mt">
+    <tr><th>이름</th><th>언제</th><th>예</th><th>처음 본 곳</th></tr>
+    <tr><td><code>SyntaxError</code></td><td>문법이 틀림 (실행 전에 발견)</td><td><code>if x &gt; 3</code> 콜론 없음</td><td>1 · 7차시</td></tr>
+    <tr><td><code>NameError</code></td><td>없는 이름</td><td><code>prnt("hi")</code></td><td>5 · 15차시</td></tr>
+    <tr><td><code>TypeError</code></td><td>자료형이 맞지 않음</td><td><code>"a" + 1</code></td><td>5차시</td></tr>
+    <tr><td><code>ValueError</code></td><td>자료형은 맞는데 값이 이상함</td><td><code>int("abc")</code></td><td>5차시</td></tr>
+    <tr><td><code>ZeroDivisionError</code></td><td>0으로 나눔</td><td><code>7 // 0</code></td><td>6차시</td></tr>
+    <tr><td><code>IndexError</code></td><td>범위 밖 인덱스</td><td><code>"abc"[5]</code></td><td>4 · 12차시</td></tr>
+    <tr><td><code>KeyError</code></td><td>없는 키</td><td><code>{}["a"]</code></td><td>14차시</td></tr>
+    <tr><td><code>RecursionError</code></td><td>재귀가 너무 깊음</td><td>종료 조건 없는 재귀</td><td>16차시</td></tr>
+    <tr><td><code>FileNotFoundError</code></td><td>없는 파일 열기</td><td><code>open("없음.txt")</code></td><td>오늘</td></tr>
+   </table>
+  </div>
+  <p class="small muted">에러 메시지의 <strong>마지막 줄</strong>에 이름과 이유가, 그 위에 줄 번호(line N)가 나와요. 마지막 줄부터 읽는 습관을 들이세요.</p>
+ </div>
+</section>
+
+<!-- 10 try except -->
+<section class="slide" aria-label="try except">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>예외 처리</div>
+  <h2><code>try / except</code>: 에러가 나면 멈추지 말고 이렇게 해라</h2>
+  <div class="grid2">
+<pre class="code"><span class="k">try</span>:
+    a, b = map(<span class="f">int</span>, input().split())
+    print(a // b)
+<span class="k">except</span> ValueError:
+    print(<span class="s">"정수 두 개를 입력하세요"</span>)
+<span class="k">except</span> ZeroDivisionError:
+    print(<span class="s">"0으로 나눌 수 없어요"</span>)
+<span class="k">except</span> Exception <span class="k">as</span> e:      <span class="c"># 그 밖의 모든 예외</span>
+    print(<span class="s">"알 수 없는 오류:"</span>, e)
+<span class="k">else</span>:
+    print(<span class="s">"계산 성공"</span>)           <span class="c"># 예외가 없었을 때만</span>
+<span class="k">finally</span>:
+    print(<span class="s">"끝"</span>)                <span class="c"># 언제나 마지막에</span></pre>
+   <div>
+    <div class="call"><strong>흐름</strong>try 블록에서 에러가 나면 <strong>남은 줄을 건너뛰고</strong> 이름이 맞는 except로 가요. 맞는 except가 없으면 원래대로 멈춰요. 에러가 없으면 except는 모두 건너뛰고 else로 가요.</div>
+    <div class="call warn"><strong>에러를 숨기지 말기</strong><code>except: pass</code>는 모든 에러를 조용히 삼켜서 버그를 찾기 어렵게 만들어요. 예상되는 예외 이름을 정확히 쓰세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 실행 따라가기 2 -->
+<section class="slide" aria-label="예시 프로그래밍: 올바른 입력까지 다시 묻기">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>올바른 정수가 들어올 때까지 다시 묻기</h2>
+  <p>10차시 <code>while True</code> + <code>break</code>에 try / except를 더했어요. 'abc'는 ValueError라 except로, '12'는 성공해서 break로 가요.</p>
+  <div id="run2"></div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 예외 결과 예측">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>예외 결과 예측</div>
+  <h2>출력은? (잡히지 않아 멈추면 에러)</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>출력</th></tr></thead>
+    <tbody>
+     <tr><td><code>try: print(10 / 0)</code><br><code>except ZeroDivisionError: print("A")</code></td><td><input class="fill" data-a="A" data-exact="1" aria-label="1번"></td></tr>
+     <tr><td><code>try: x = int("7"); print(x + 1)</code><br><code>except ValueError: print("B")</code></td><td><input class="fill" data-a="8" aria-label="2번"></td></tr>
+     <tr><td><code>d = {}</code><br><code>try: d["k"]</code><br><code>except KeyError: print("C")</code></td><td><input class="fill" data-a="C" data-exact="1" aria-label="3번"></td></tr>
+     <tr><td><code>try: [1, 2][5]</code><br><code>except ValueError: print("D")</code></td><td><input class="fill" data-a="에러|indexerror" aria-label="4번"></td></tr>
+     <tr><td><code>try: int("x")</code><br><code>except ValueError: print("E")</code><br><code>else: print("F")</code></td><td><input class="fill" data-a="E" data-exact="1" aria-label="5번"></td></tr>
+     <tr><td><code>try: n = int("3")</code><br><code>except ValueError: print("G")</code><br><code>else: print("H")</code></td><td><input class="fill" data-a="H" data-exact="1" aria-label="6번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>4번: IndexError가 났는데 except는 ValueError만 기다려서 잡지 못하고 멈춰요. 예외 이름이 정확해야 해요.</p></details>
+ </div>
+</section>
+
+<!-- 13 EOF -->
+<section class="slide" aria-label="입력이 끝날 때까지 읽기">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>예외 처리</div>
+  <h2>몇 줄인지 모르는 입력: 끝(EOF)까지 읽기</h2>
+  <div class="grid2">
+<pre class="code"><span class="c"># 방법 1: 입력이 끝나면 input()이 EOFError를 냄</span>
+<span class="k">while</span> <span class="k">True</span>:
+    <span class="k">try</span>:
+        a, b = map(<span class="f">int</span>, input().split())
+    <span class="k">except</span> EOFError:
+        <span class="k">break</span>
+    print(a + b)
+
+<span class="c"># 방법 2: 표준 입력을 파일처럼 한 줄씩</span>
+<span class="k">import</span> sys
+<span class="k">for</span> line <span class="k">in</span> sys.stdin:
+    a, b = map(<span class="f">int</span>, line.split())
+    print(a + b)</pre>
+   <div>
+    <div class="call"><strong>백준 10951 A+B - 4</strong>8차시 10952는 '0 0'이라는 끝 신호가 있었지만, 10951은 신호 없이 입력이 그냥 끝나요. 이럴 때 EOF를 써요.</div>
+    <div class="call tip"><strong>sys.stdin = 파일</strong>키보드 입력도 파이썬에게는 '읽기 전용 파일'이에요. 그래서 오늘 배운 <code>for line in f</code>가 그대로 통해요.</div>
+    <div class="call"><strong>백준과 예외 처리</strong>백준은 입력 형식이 보장돼서 보통 try가 필요 없어요. 실제 프로그램은 사람이 엉뚱한 값을 넣기 때문에 꼭 필요해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 안전한 평균 빈칸">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>빈칸 코드 완성</div>
+  <h2>파일의 숫자 평균: 이상한 줄과 없는 파일도 견디기</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">total, cnt = <span class="n">0</span>, <span class="n">0</span>
+<span class="k">try</span>:
+    <span class="k">with</span> <input class="blank fill" data-a="open" aria-label="빈칸 1">(<span class="s">"nums.txt"</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+        <span class="k">for</span> line <span class="k">in</span> f:
+            <input class="blank fill" data-a="try" aria-label="빈칸 2">:
+                total += <span class="f">int</span>(line)
+                cnt += <span class="n">1</span>
+            <span class="k">except</span> <input class="blank fill" style="width:9em" data-a="ValueError" aria-label="빈칸 3">:
+                print(<span class="s">"건너뜀:"</span>, line.strip())
+    print(total / cnt)
+<span class="k">except</span> <input class="blank fill" style="width:11em" data-a="FileNotFoundError" aria-label="빈칸 4">:
+    print(<span class="s">"파일이 없어요"</span>)</pre>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="file"><b>nums.txt</b>10
+20
+열다섯
+30</div>
+    <p class="mono">출력:<br>건너뜀: 열다섯<br>20.0</p>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p><code>int("10\n")</code>은 앞뒤 공백과 줄바꿈을 알아서 무시해서 괜찮아요. 남은 함정: 숫자 줄이 하나도 없으면 cnt가 0이라 ZeroDivisionError! 어떻게 막을지 생각해 보세요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 O/X -->
+<section class="slide" aria-label="except 블록이 실행될까">
+ <div class="in">
+  <div class="kick"><b>정리 점검</b>O/X</div>
+  <h2>except 블록이 실행될까?</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>실행되면 한 번 눌러 O, 아니면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>점검 방법</strong>① try 안에서 에러가 나나? ② 난다면 그 이름이 except와 맞나? Exception은 거의 모든 예외를 잡아요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p><code>int("3.5")</code>는 ValueError예요(float("3.5")는 괜찮아요). <code>1 / 0</code>을 ValueError로는 못 잡아요. <code>int("12")</code>는 에러가 없으니 except로 가지 않아요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 16 백준 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">백준은 파일을 쓰지 않지만, 입력 끝(EOF) 처리와 표 데이터 다루기를 연습할 수 있어요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 17 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>파일</h3><code>with open(이름, 모드, encoding="utf-8") as f:</code><br>r 읽기 · w 새로 쓰기 · a 덧붙이기</div>
+   <div><h3>읽기</h3><code>for line in f:</code> + <code>strip()</code><br>CSV는 <code>split(",")</code></div>
+   <div><h3>예외</h3>마지막 줄의 이름과 이유부터 읽기</div>
+   <div><h3>try / except</h3>예상되는 예외 이름을 정확히<br>else · finally · EOFError</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 18차시 종합 평가</strong>1 ~ 17차시 전체를 백준 모의 평가로 점검하고, 해설과 함께 AI 과정으로 이어지는 길을 안내해요.</div>
+  <div class="call tip"><strong>과제</strong>우리 반 가상 성적표 CSV를 만들어 과목 평균과 1등을 출력하는 프로그램 만들기. 결과를 report.txt로 저장해 보기.</div>
+ </div>
+</section>
+
+<!-- 18 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 6장: CSV 분석 도구 */
+{
+  const ta = document.getElementById('csvIn'), out = document.getElementById('csvOut'), note = document.getElementById('csvNote');
+  let timer;
+  function draw() {
+    const lines = ta.value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) { out.innerHTML = ''; note.textContent = ''; return; }
+    const head = lines[0].split(','), rows = lines.slice(1).map(l => l.split(','));
+    const nCol = head.length, colSum = Array(nCol).fill(0), colCnt = Array(nCol).fill(0);
+    let bad = 0;
+    const isNum = v => /^\s*-?\d+(\.\d+)?\s*$/.test(v);
+    let h = '<table class="csvT"><tr>' + head.map(c => `<th>${PY.esc(c)}</th>`).join('') + '<th>평균</th></tr>';
+    for (const r of rows) {
+      let s = 0, c = 0;
+      h += '<tr>' + head.map((_, j) => {
+        const v = r[j] ?? '';
+        if (j === 0) return `<td>${PY.esc(v)}</td>`;
+        if (isNum(v)) { s += +v; c++; colSum[j] += +v; colCnt[j]++; return `<td>${PY.esc(v)}</td>`; }
+        bad++; return `<td class="bad" title="int()에서 ValueError">${PY.esc(v) || '(빈칸)'}</td>`;
+      }).join('') + `<td class="avg">${c ? (s / c).toFixed(1) : '-'}</td></tr>`;
+    }
+    h += '<tr><th>과목 평균</th>' + head.slice(1).map((_, j) => `<td class="avg">${colCnt[j + 1] ? (colSum[j + 1] / colCnt[j + 1]).toFixed(1) : '-'}</td>`).join('') + '<td></td></tr></table>';
+    out.innerHTML = h;
+    note.textContent = `${rows.length}명 · ${nCol - 1}과목` + (bad ? ` · 숫자가 아닌 칸 ${bad}개는 계산에서 건너뛰었어요 (주황).` : '');
+    clearTimeout(timer); timer = setTimeout(() => PY.track('tool', 'csv', { rows: rows.length, bad }), 1500);
+  }
+  ta.addEventListener('input', draw); draw();
+}
+
+/* 7장: CSV 평균 */
+PY.runner('#run1', {
+  code: ['with open("scores.csv", encoding="utf-8") as f:','    header = f.readline()','    for line in f:','        name, kor, math = line.strip().split(",")','        avg = (int(kor) + int(math)) / 2','        print(name, avg)'],
+  steps: [
+    [0, 'f = scores.csv 파일 열림', null],
+    [1, 'header = "이름,국어,수학\\n"', null],
+    [2, 'line = "민지,90,80\\n"', null],
+    [3, 'name = "민지"\nkor = "90"\nmath = "80"', null],
+    [4, 'avg = (90 + 80) / 2 = 85.0', null],
+    [5, 'name = "민지"\navg = 85.0', '민지 85.0'],
+    [2, 'line = "준호,70,95\\n"', null],
+    [3, 'name = "준호"\nkor = "70"\nmath = "95"', null],
+    [4, 'avg = (70 + 95) / 2 = 82.5', null],
+    [5, 'name = "준호"\navg = 82.5', '준호 82.5'],
+    [2, '더 읽을 줄 없음 → 반복 끝\nwith 블록 끝 → 파일 자동으로 닫힘', null]
+  ], speed: 1000 });
+
+/* 11장: 올바른 입력까지 */
+PY.runner('#run2', {
+  code: ['while True:','    s = input()','    try:','        n = int(s)','        break','    except ValueError:','        print("정수를 입력하세요")','print(n * 2)'],
+  input: 'abc\n12',
+  steps: [
+    [0, 'True → 반복', null],
+    [1, 's = "abc"', null],
+    [2, 's = "abc"\ntry 시작', null],
+    [3, 'int("abc") → ValueError!\n남은 줄(break) 건너뜀', null],
+    [5, 'ValueError → 이름이 맞음', null],
+    [6, 's = "abc"', '정수를 입력하세요'],
+    [0, 'True → 다시 반복', null],
+    [1, 's = "12"', null],
+    [2, 's = "12"\ntry 시작', null],
+    [3, 'n = 12  (에러 없음)', null],
+    [4, 'n = 12\nbreak → 반복 끝', null],
+    [7, 'n = 12', '24']
+  ], speed: 1000 });
+
+/* 15장: except가 실행되면 O (1), 아니면 X (0) */
+PY.chips('#chips', [['try: int("3.5") · except ValueError',1],['try: 1 / 0 · except ValueError',0],['try: [][0] · except IndexError',1],['try: {}["a"] · except IndexError',0],['try: open("없는파일.txt") · except FileNotFoundError',1],['try: int("12") · except ValueError',0],['try: "a" + 1 · except TypeError',1],['try: prnt(1) · except Exception',1]]);
+
+/* 16장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[10951,'A+B - 4','EOF까지 읽기'],[11718,'그대로 출력하기','sys.stdin 한 줄씩'],[11719,'그대로 출력하기 2','빈 줄도 그대로']]],
+ ['응용','var(--org)',[[25206,'너의 평점은','표 데이터 + 딕셔너리'],[2754,'학점계산','딕셔너리로 바꾸기'],[10988,'팰린드롬인지 확인하기','11차시 복습 · 함수로']]],
+ ['도전','var(--pur)',[[4949,'균형잡힌 세상','"."이 오면 끝 · 리스트를 스택으로'],[1251,'단어 나누기','슬라이싱 + 정렬'],[1427,'소트인사이드','문자열 → 리스트 → 정렬 → join']]]
+]);
+
+/* 18장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

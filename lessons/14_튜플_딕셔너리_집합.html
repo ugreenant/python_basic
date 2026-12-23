@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14차시 튜플 · 딕셔너리 · 집합</title>
+<meta name="claude:search" content="파이썬 기초 14차시 '튜플 · 딕셔너리 · 집합' 수업용 슬라이드 덱입니다. 바꿀 수 없는 튜플과 묶고 풀기, 키로 값을 찾는 딕셔너리와 get·items, 딕셔너리로 빈도 세기, 중복을 없애는 집합과 합집합·교집합·차집합, 리스트와 집합의 in 속도 차이, 네 자료 구조를 고르는 기준을 다룹니다. 빈도 세기 도구, 실행 따라가기, 손으로 채우는 딕셔너리와 집합 결과, 단어 공부 빈칸 코드, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.mt{width:100%;border-collapse:collapse}
+.mt td,.mt th{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font:600 17px "JetBrains Mono",monospace;margin:8px 0;max-width:360px}
+.kv .k{background:color-mix(in srgb,var(--org) 18%,var(--bg));border:2px solid var(--org);border-radius:8px;padding:4px 10px;text-align:center}
+.kv .v{background:color-mix(in srgb,var(--pur) 12%,var(--bg));border:2px solid var(--pur);border-radius:8px;padding:4px 10px}
+.freq{display:grid;gap:4px;margin:8px 0;max-height:260px;overflow:auto}
+.freq div{display:grid;grid-template-columns:3em 1fr 2.5em;gap:8px;align-items:center;font:600 16px "JetBrains Mono",monospace}
+.freq i{display:block;height:18px;border-radius:4px;background:var(--pur)}
+.freq div.top i{background:var(--org)}
+#fqIn{width:100%;font:600 17px "JetBrains Mono",monospace;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.venn{display:flex;gap:14px;flex-wrap:wrap;font:600 16px "JetBrains Mono",monospace;margin:8px 0}
+.venn div{background:var(--card);border-radius:12px;padding:8px 12px}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="14">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 4단원 자료 구조 기초</div>
+   <h1>14차시<br>튜플 · 딕셔너리 · 집합</h1>
+   <p class="sub">이름표로 찾고, 개수를 세고, 중복을 없애는 세 가지 자료 구조</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 11문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="글자 빈도 세기 흐름">
+   <div><div class="lab">입력</div><div class="term">banana</div></div>
+   <div class="arrow">↓ cnt[ch] = cnt.get(ch, 0) + 1</div>
+   <div><div class="lab">딕셔너리</div><div class="term">{'b': 1, 'a': 3, 'n': 2}</div></div>
+   <div class="arrow">↓ set("banana")</div>
+   <div><div class="lab">서로 다른 글자</div><div class="term">{'a', 'b', 'n'} · 3개</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>튜플을 만들고 여러 변수로 풀어 담을 수 있다.</li>
+     <li>딕셔너리에 키와 값을 넣고, 찾고, 바꾸고, 돌 수 있다.</li>
+     <li>딕셔너리로 빈도를 셀 수 있다.</li>
+     <li>집합으로 중복을 없애고 합 · 교 · 차집합을 구할 수 있다.</li>
+     <li>문제에 맞는 자료 구조를 고를 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · 튜플·딕셔너리·집합</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 빈도 세기</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>리스트는 0, 1, 2 … 번호로 찾았어요. 딕셔너리는 "kim", "a"처럼 <strong>이름(키)</strong>으로 찾아요. 11차시 1157 단어 공부를 오늘 더 쉽게 풀어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 튜플 -->
+<section class="slide" aria-label="튜플">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>튜플</div>
+  <h2>튜플: 바꿀 수 없는 리스트, 소괄호 <code>( )</code></h2>
+  <div class="grid2">
+<pre class="code">p = (<span class="n">3</span>, <span class="n">5</span>)          <span class="c"># 좌표 한 쌍</span>
+p[<span class="n">0</span>]               <span class="c"># 3</span>
+p[<span class="n">0</span>] = <span class="n">7</span>           <span class="c"># TypeError 바꿀 수 없음</span>
+one = (<span class="n">5</span>,)          <span class="c"># 원소 하나면 쉼표 필수</span>
+
+<span class="c"># 묶기와 풀기</span>
+t = <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>        <span class="c"># 괄호 없어도 튜플</span>
+a, b, c = t        <span class="c"># 풀어 담기</span>
+a, b = b, a        <span class="c"># 5차시 값 바꾸기의 정체</span>
+
+q, r = divmod(<span class="n">17</span>, <span class="n">5</span>) <span class="c"># (3, 2) → 몫 3, 나머지 2</span></pre>
+   <div>
+    <div class="call"><strong>왜 바꿀 수 없는 것이 필요할까?</strong>좌표, 날짜(년, 월, 일)처럼 한 덩어리로 다뤄야 하는 값을 실수로 바꾸지 않게 지켜 줘요. 또 바꿀 수 없어서 딕셔너리의 키나 집합의 원소가 될 수 있어요.</div>
+    <div class="call tip"><strong>15차시 예고</strong>함수가 <code>return 몫, 나머지</code>처럼 값 여러 개를 돌려줄 때도 튜플로 묶여 나와요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 딕셔너리 -->
+<section class="slide" aria-label="딕셔너리">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>딕셔너리</div>
+  <h2>딕셔너리: <code>{키: 값}</code>, 이름표로 값을 찾는다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">score = {<span class="s">"kim"</span>: <span class="n">90</span>, <span class="s">"lee"</span>: <span class="n">75</span>}
+score[<span class="s">"kim"</span>]           <span class="c"># 90</span>
+score[<span class="s">"park"</span>] = <span class="n">88</span>      <span class="c"># 없는 키 → 새로 추가</span>
+score[<span class="s">"lee"</span>] += <span class="n">5</span>       <span class="c"># 있는 키 → 값 바꾸기</span>
+<span class="s">"kim"</span> <span class="k">in</span> score         <span class="c"># True  (키를 검사)</span>
+<span class="n">90</span> <span class="k">in</span> score            <span class="c"># False (값은 검사하지 않음)</span>
+score[<span class="s">"choi"</span>]          <span class="c"># KeyError 없는 키</span>
+score.get(<span class="s">"choi"</span>, <span class="n">0</span>)    <span class="c"># 0  없으면 기본값</span>
+<span class="k">del</span> score[<span class="s">"kim"</span>]        <span class="c"># 지우기</span>
+len(score)              <span class="c"># 2</span></pre>
+   </div>
+   <div>
+    <div class="kv" aria-label="score 딕셔너리 그림">
+     <span class="k">"kim"</span><span class="v">90</span>
+     <span class="k">"lee"</span><span class="v">80</span>
+     <span class="k">"park"</span><span class="v">88</span>
+    </div>
+    <div class="call"><strong>키의 규칙</strong>키는 하나뿐(같은 키에 다시 넣으면 덮어씀)이고 바꿀 수 없는 값(정수, 문자열, 튜플)만 돼요. 값은 무엇이든 돼요.</div>
+    <div class="call tip"><strong>사전처럼</strong>영어사전에서 단어(키)로 뜻(값)을 찾듯 써요. 그래서 이름이 딕셔너리(dictionary)예요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 딕셔너리 돌기 -->
+<section class="slide" aria-label="딕셔너리 돌기">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>딕셔너리</div>
+  <h2>딕셔너리를 도는 세 가지 방법</h2>
+  <div class="grid2">
+<pre class="code">score = {<span class="s">"kim"</span>: <span class="n">90</span>, <span class="s">"lee"</span>: <span class="n">80</span>, <span class="s">"park"</span>: <span class="n">88</span>}
+
+<span class="k">for</span> name <span class="k">in</span> score:              <span class="c"># 키만</span>
+    print(name, score[name])
+
+<span class="k">for</span> name, s <span class="k">in</span> score.items():   <span class="c"># (키, 값) 튜플</span>
+    print(name, s)
+
+total = sum(score.values())      <span class="c"># 값만 → 258</span>
+names = sorted(score)            <span class="c"># 키를 정렬한 리스트</span>
+                                 <span class="c"># ['kim', 'lee', 'park']</span></pre>
+   <div>
+    <div class="call"><strong>items는 튜플을 내놓는다</strong><code>("kim", 90)</code> 같은 튜플을 <code>name, s</code>로 풀어 담아요. 방금 배운 튜플 풀기예요.</div>
+    <div class="call tip"><strong>순서</strong>파이썬 3.7부터 딕셔너리는 넣은 순서를 기억해요. 다른 순서로 출력하려면 sorted를 써요.</div>
+    <div class="call"><strong>값으로 정렬은?</strong>점수 순으로 정렬하는 <code>sorted(score, key=score.get)</code>는 16차시에서 key를 배우고 써요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 딕셔너리">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>딕셔너리</div>
+  <h2>위에서부터 차례로 실행할 때 결과는?</h2>
+  <div class="grid2">
+<pre class="code">d = {<span class="s">"a"</span>: <span class="n">1</span>, <span class="s">"b"</span>: <span class="n">2</span>}
+d[<span class="s">"c"</span>] = <span class="n">3</span>
+d[<span class="s">"a"</span>] += <span class="n">10</span></pre>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>코드</th><th>결과</th></tr></thead>
+     <tbody>
+      <tr><td><code>len(d)</code></td><td><input class="fill" data-a="3" aria-label="1번"></td></tr>
+      <tr><td><code>d["a"]</code></td><td><input class="fill" data-a="11" aria-label="2번"></td></tr>
+      <tr><td><code>"b" in d</code></td><td><input class="fill" data-a="True" data-exact="1" aria-label="3번"></td></tr>
+      <tr><td><code>2 in d</code></td><td><input class="fill" data-a="False" data-exact="1" aria-label="4번"></td></tr>
+      <tr><td><code>d.get("z", 0)</code></td><td><input class="fill" data-a="0" aria-label="5번"></td></tr>
+      <tr><td><code>sum(d.values())</code></td><td><input class="fill" data-a="16" aria-label="6번"></td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>4번: in은 키만 검사해요. 2는 값이라 False. 값을 검사하려면 <code>2 in d.values()</code>. 6번: 11 + 2 + 3 = 16.</p></details>
+ </div>
+</section>
+
+<!-- 7 빈도 세기 실행 -->
+<section class="slide" aria-label="예시 프로그래밍: 빈도 세기">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>딕셔너리로 글자 빈도 세기</h2>
+  <p><code>cnt.get(ch, 0)</code>은 처음 보는 글자면 0, 본 적 있으면 지금까지의 개수예요. 여기에 1을 더해 다시 넣어요.</p>
+  <div id="run1"></div>
+  <div class="call tip"><strong>if로 쓰면</strong><code>if ch in cnt: cnt[ch] += 1</code> / <code>else: cnt[ch] = 1</code>과 같아요. get이 이 네 줄을 한 줄로 줄여 줘요.</div>
+ </div>
+</section>
+
+<!-- 8 빈도 도구 -->
+<section class="slide" aria-label="빈도 세기 도구">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>딕셔너리</div>
+  <h2>직접 넣어 보는 빈도 세기</h2>
+  <div class="grid2">
+   <div>
+    <label for="fqIn" class="small muted">문장을 입력하세요 (대소문자는 구분해요, 공백은 세지 않아요)</label>
+    <input id="fqIn" value="Mississippi">
+    <div class="freq" id="fqOut" aria-live="polite"></div>
+   </div>
+   <div>
+<pre class="code" id="fqCode"></pre>
+    <div class="call"><strong>가장 많은 글자 찾기</strong><code>best = max(cnt.values())</code>로 최대 개수를 구한 뒤, 그 개수인 키를 모아요. 두 개 이상이면 백준 1157처럼 '?'를 출력해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 집합 -->
+<section class="slide" aria-label="집합">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>집합</div>
+  <h2>집합: 중복 없음, 순서 없음, <code>{ }</code></h2>
+  <div class="grid2">
+<pre class="code">s = {<span class="n">3</span>, <span class="n">1</span>, <span class="n">3</span>, <span class="n">2</span>}      <span class="c"># {1, 2, 3} 중복은 하나만</span>
+u = set(<span class="s">"banana"</span>)      <span class="c"># {'a', 'b', 'n'}</span>
+len(set([<span class="n">5</span>, <span class="n">5</span>, <span class="n">7</span>]))     <span class="c"># 2  서로 다른 값의 개수</span>
+s.add(<span class="n">4</span>)               <span class="c"># 넣기</span>
+s.discard(<span class="n">9</span>)           <span class="c"># 지우기 (없어도 에러 없음)</span>
+<span class="n">2</span> <span class="k">in</span> s                 <span class="c"># True  아주 빠름</span>
+s[<span class="n">0</span>]                   <span class="c"># TypeError 순서가 없어 인덱스 없음</span>
+empty = set()          <span class="c"># {}는 빈 딕셔너리!</span>
+
+A = {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>}; B = {<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>}
+A | B     <span class="c"># {1, 2, 3, 4} 합집합</span>
+A &amp; B     <span class="c"># {2, 3}       교집합</span>
+A - B     <span class="c"># {1}          차집합</span></pre>
+   <div>
+    <div class="venn"><div>A − B<br>{1}</div><div>A &amp; B<br>{2, 3}</div><div>B − A<br>{4}</div></div>
+    <div class="call"><strong>수학 시간의 집합 그대로</strong>합집합 ∪는 <code>|</code>, 교집합 ∩는 <code>&amp;</code>, 차집합은 <code>-</code>예요. 6차시의 비트 연산 기호와 같은 모양이에요.</div>
+    <div class="call warn"><strong>정렬해서 출력</strong>집합은 순서가 없어서 출력 순서를 믿으면 안 돼요. 결과를 출력할 때는 <code>sorted(s)</code>로 정렬된 리스트를 만들어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 집합">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>집합</div>
+  <h2>결과를 쓰세요 (집합은 작은 수부터 <code>{1, 2}</code>처럼)</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+     <tr><td><code>len(set("banana"))</code></td><td><input class="fill" data-a="3" aria-label="1번"></td></tr>
+     <tr><td><code>len({1, 2, 2, 3})</code></td><td><input class="fill" data-a="3" aria-label="2번"></td></tr>
+     <tr><td><code>{1, 2, 3} &amp; {2, 3, 4}</code></td><td><input class="fill" style="width:9em" data-a="{2, 3}|{2,3}" aria-label="3번"></td></tr>
+     <tr><td><code>{1, 2} | {2, 3}</code></td><td><input class="fill" style="width:9em" data-a="{1, 2, 3}|{1,2,3}" aria-label="4번"></td></tr>
+     <tr><td><code>{1, 2, 3} - {2}</code></td><td><input class="fill" style="width:9em" data-a="{1, 3}|{1,3}" aria-label="5번"></td></tr>
+     <tr><td><code>len(set([3, 1, 3, 1]))</code></td><td><input class="fill" data-a="2" aria-label="6번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>12차시 백준 3052(나머지)는 <code>len(set(나머지 리스트))</code> 한 줄로 끝나요. 서로 다른 값의 개수 = 집합의 크기.</p></details>
+ </div>
+</section>
+
+<!-- 11 비교표 -->
+<section class="slide" aria-label="네 자료 구조 고르기">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>고르기</div>
+  <h2>리스트 · 튜플 · 딕셔너리 · 집합, 언제 무엇을?</h2>
+  <div class="scroll">
+   <table class="mt">
+    <tr><th></th><th>리스트 [ ]</th><th>튜플 ( )</th><th>딕셔너리 {키: 값}</th><th>집합 { }</th></tr>
+    <tr><td><strong>순서·인덱스</strong></td><td>있음</td><td>있음</td><td>넣은 순서 (키로 찾음)</td><td>없음</td></tr>
+    <tr><td><strong>바꾸기</strong></td><td>가능</td><td>불가</td><td>가능</td><td>가능</td></tr>
+    <tr><td><strong>중복</strong></td><td>허용</td><td>허용</td><td>키는 하나만</td><td>없음</td></tr>
+    <tr><td><strong>in 속도</strong></td><td>느림 (처음부터 확인)</td><td>느림</td><td>빠름 (키)</td><td>빠름</td></tr>
+    <tr><td><strong>이럴 때</strong></td><td>순서 있는 목록, 정렬</td><td>좌표, 고정된 묶음</td><td>이름 → 값, 빈도 세기</td><td>중복 제거, 있는지 확인</td></tr>
+   </table>
+  </div>
+  <div class="call tip"><strong>in 속도가 왜 다를까?</strong>리스트는 앞에서부터 하나씩 비교하지만, 집합과 딕셔너리는 값으로 계산한 '자리 번호(해시)'로 바로 찾아가요. 10만 개 중 10만 번 찾으면 리스트는 약 100억 번, 집합은 약 10만 번 일해요. 백준 10815가 이 차이를 시험해요.</div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 단어 공부 빈칸">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>빈칸 코드 완성</div>
+  <h2>가장 많이 쓰인 알파벳 (백준 1157 단어 공부)</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">s = input().upper()
+cnt = {}
+<span class="k">for</span> ch <span class="k">in</span> s:
+    cnt[ch] = cnt.<input class="blank fill" data-a="get" aria-label="빈칸 1">(ch, <input class="blank narrow fill" data-a="0" aria-label="빈칸 2">) + <span class="n">1</span>
+best = max(cnt.<input class="blank fill" data-a="values" aria-label="빈칸 3">())
+tops = [k <span class="k">for</span> k <span class="k">in</span> cnt <span class="k">if</span> cnt[k] <input class="blank narrow fill" data-a="==" aria-label="빈칸 4"> best]
+<span class="k">if</span> len(tops) == <span class="n">1</span>:
+    print(tops[<span class="n">0</span>])
+<span class="k">else</span>:
+    print(<span class="s">"?"</span>)</pre>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="box"><h3>예</h3><p class="mono">Mississipi → ?<br>zZa → Z<br>baaa → A</p></div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>6번째 줄은 13차시의 컴프리헨션이에요. 딕셔너리를 for로 돌면 키가 나와요. 11차시에는 26개 알파벳을 하나씩 count했지만 딕셔너리는 한 번만 훑으면 돼요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 O/X -->
+<section class="slide" aria-label="에러가 날까">
+ <div class="in">
+  <div class="kick"><b>정리 점검</b>O/X</div>
+  <h2>에러가 날까?</h2>
+  <div class="grid2">
+   <div>
+    <p><code>d = {"a": 1}</code>, <code>t = (1, 2)</code>, <code>s = {1, 2}</code>일 때<br><strong>에러가 나면 한 번 눌러 O, 괜찮으면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>점검 방법</strong>없는 키를 []로 꺼내면 에러, get은 괜찮아요. 튜플은 바꿀 수 없고, 집합에는 인덱스가 없어요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p><code>d.get("b")</code>는 에러 대신 None을 돌려줘요. 리스트는 바꿀 수 있어서 딕셔너리의 키가 될 수 없지만 튜플 <code>(1, 2)</code>는 키가 될 수 있어요. 격자 좌표를 키로 쓸 때 유용해요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 백준 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">입력이 10만 줄을 넘으면 <code>input = sys.stdin.readline</code>과 <code>.strip()</code>을 함께 쓰세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 15 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>튜플</h3><code>(a, b)</code> 바꿀 수 없음<br>묶고 풀기 · divmod</div>
+   <div><h3>딕셔너리</h3><code>d[키] = 값</code> · get · items<br>in은 키를 검사</div>
+   <div><h3>빈도 세기</h3><code>cnt[x] = cnt.get(x, 0) + 1</code></div>
+   <div><h3>집합</h3>중복 제거 · 빠른 in<br><code>| &amp; -</code> 합 · 교 · 차</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 15차시 함수 1</strong>5단원을 시작해요. 같은 코드를 이름 붙여 다시 쓰는 함수 <code>def</code>, 매개변수와 반환값, 변수가 살아 있는 범위(스코프)를 배워요.</div>
+  <div class="call tip"><strong>과제</strong>백준 10815를 리스트 in과 집합 in으로 각각 내서 시간 차이 확인하기. 1302(베스트셀러) 도전.</div>
+ </div>
+</section>
+
+<!-- 16 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+const dictStr = o => '{' + Object.entries(o).map(([k, v]) => `'${k}': ${v}`).join(', ') + '}';
+
+/* 7장: banana 빈도 세기 */
+{
+  const s = 'banana', cnt = {}, steps = [[0, `s = "${s}"`, null], [1, 'cnt = {}', null]];
+  for (const ch of s) {
+    steps.push([2, `ch = '${ch}'\ncnt = ${dictStr(cnt)}`, null]);
+    const g = cnt[ch] || 0; cnt[ch] = g + 1;
+    steps.push([3, `cnt.get('${ch}', 0) = ${g}\ncnt['${ch}'] = ${g} + 1\ncnt = ${dictStr(cnt)}`, null]);
+  }
+  steps.push([4, null, dictStr(cnt)]);
+  PY.runner('#run1', { code: ['s = input()','cnt = {}','for ch in s:','    cnt[ch] = cnt.get(ch, 0) + 1','print(cnt)'], input: s, steps, speed: 800 });
+}
+
+/* 8장: 빈도 세기 도구 */
+{
+  const inp = document.getElementById('fqIn'), out = document.getElementById('fqOut'), code = document.getElementById('fqCode');
+  let timer;
+  function draw() {
+    const cnt = {};
+    for (const ch of inp.value) if (ch.trim()) cnt[ch] = (cnt[ch] || 0) + 1;
+    const ent = Object.entries(cnt), best = Math.max(0, ...Object.values(cnt));
+    out.innerHTML = ent.map(([k, v]) => `<div class="${v === best ? 'top' : ''}"><span>'${PY.esc(k)}'</span><i style="width:${v / best * 100}%"></i><span>${v}</span></div>`).join('') || '<p class="muted">글자를 입력해 보세요</p>';
+    const tops = ent.filter(([, v]) => v === best).map(([k]) => k);
+    code.textContent = `cnt = ${dictStr(cnt)}\nlen(cnt) = ${ent.length}   # 서로 다른 글자\nmax(cnt.values()) = ${best}\n가장 많은 글자: ${tops.map(t => `'${t}'`).join(', ') || '없음'}`;
+    clearTimeout(timer); timer = setTimeout(() => PY.track('tool', 'freq', { text: inp.value.slice(0, 80) }), 1500);
+  }
+  inp.addEventListener('input', draw); draw();
+}
+
+/* 13장: 에러가 나면 O (1), 괜찮으면 X (0) */
+PY.chips('#chips', [['d["b"]',1],['d.get("b")',0],['t[0] = 5',1],['s[0]',1],['d[(1, 2)] = 3',0],['d[[1, 2]] = 3',1],['s.add(2)',0],['a, b = t',0]]);
+
+/* 14장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[10815,'숫자 카드','집합의 in'],[14425,'문자열 집합','집합에 넣고 세기'],[1764,'듣보잡','교집합 후 정렬'],[10816,'숫자 카드 2','딕셔너리로 개수']]],
+ ['응용','var(--org)',[[1157,'단어 공부','손으로 채우기 ③'],[1620,'나는야 포켓몬 마스터 이다솜','이름 → 번호, 번호 → 이름'],[7785,'회사에 있는 사람','enter면 add, leave면 discard'],[11478,'서로 다른 부분 문자열의 개수','슬라이싱 + 집합']]],
+ ['도전','var(--pur)',[[1302,'베스트셀러','빈도 최대 + 사전 순'],[20920,'영단어 암기는 괴로워','16차시 sorted(key=) 후 재도전'],[2910,'빈도 정렬','처음 나온 순서도 기억']]]
+]);
+
+/* 16장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

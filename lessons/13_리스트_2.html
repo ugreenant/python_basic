@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13차시 리스트 2</title>
+<meta name="claude:search" content="파이썬 기초 13차시 '리스트 2' 수업용 슬라이드 덱입니다. 리스트 안의 리스트로 만드는 2차원 리스트와 g[행][열] 접근, 여러 줄 입력받기, 이중 for로 행 합·열 합 구하기, [[0]*3]*3 함정, 리스트 컴프리헨션, 행렬 덧셈과 전치, 격자에서 최댓값 위치 찾기를 다룹니다. 눌러 보는 격자 도구, 실행 따라가기, 손으로 채우는 인덱스와 컴프리헨션 결과, 빈칸 코드, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.mx2{border-collapse:collapse;font:700 20px "JetBrains Mono",monospace;margin:8px 0}
+.mx2 td,.mx2 th{width:2.6em;height:2.2em;text-align:center;border:2px solid var(--line)}
+.mx2 th{border:none;font-size:13px;color:var(--mute);font-weight:600}
+.mx2 td.on{background:color-mix(in srgb,var(--pur) 18%,var(--bg));border-color:var(--pur)}
+.mx2 td.rw{background:color-mix(in srgb,var(--grn) 16%,var(--bg))}
+.grid10{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:420px;margin:8px 0}
+.grid10 button{aspect-ratio:1;border:2px solid var(--line);border-radius:6px;background:var(--bg);font:600 13px "JetBrains Mono",monospace;color:var(--mute);cursor:pointer}
+.grid10 button.on{background:var(--pur);border-color:var(--pur);color:#fff}
+.out2{font:700 18px "JetBrains Mono",monospace;color:var(--pur);min-height:1.5em}
+.comp{font:600 19px "JetBrains Mono",monospace;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.comp span{padding:6px 10px;border-radius:8px}
+.comp .ce{background:color-mix(in srgb,var(--org) 18%,var(--bg))}
+.comp .cf{background:color-mix(in srgb,var(--pur) 14%,var(--bg))}
+.comp .cc{background:color-mix(in srgb,var(--grn) 16%,var(--bg))}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="13">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 4단원 자료 구조 기초</div>
+   <h1>13차시<br>리스트 2</h1>
+   <p class="sub">리스트 안의 리스트로 표를 만들고, 한 줄로 리스트를 만드는 컴프리헨션</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 10문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="2차원 리스트에서 행 합 구하기">
+   <div><div class="lab">입력 3줄</div><div class="term">3 8 1<br>6 2 9<br>4 7 5</div></div>
+   <div class="arrow">↓ [list(map(int, input().split())) for _ in range(3)]</div>
+   <div><div class="lab">2차원 리스트</div><div class="term">[[3, 8, 1], [6, 2, 9], [4, 7, 5]]</div></div>
+   <div class="arrow">↓ g[1][2]</div>
+   <div><div class="lab">1행 2열</div><div class="term">9</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li>2차원 리스트를 만들고 <code>g[행][열]</code>로 값을 읽고 바꿀 수 있다.</li>
+     <li>여러 줄 입력을 2차원 리스트로 받을 수 있다.</li>
+     <li>이중 for로 행 · 열 · 전체를 돌며 계산할 수 있다.</li>
+     <li>리스트 컴프리헨션으로 리스트를 한 줄에 만들 수 있다.</li>
+     <li>행렬 덧셈, 전치, 최댓값 위치 찾기를 구현할 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · 2차원·컴프리헨션</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 행렬</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>9차시의 중첩 반복이 2차원 리스트를 도는 도구예요. 12차시에 경고한 별칭 문제도 오늘 다시 나와요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 2차원 리스트 -->
+<section class="slide" aria-label="2차원 리스트">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>2차원 리스트</div>
+  <h2>리스트 안의 리스트 = 표: <code>g[행][열]</code></h2>
+  <div class="grid2">
+   <div>
+<pre class="code">g = [[<span class="n">3</span>, <span class="n">8</span>, <span class="n">1</span>],
+     [<span class="n">6</span>, <span class="n">2</span>, <span class="n">9</span>],
+     [<span class="n">4</span>, <span class="n">7</span>, <span class="n">5</span>]]
+g[<span class="n">1</span>]          <span class="c"># [6, 2, 9]  1번 행 (리스트)</span>
+g[<span class="n">1</span>][<span class="n">2</span>]       <span class="c"># 9          1번 행의 2번 칸</span>
+len(g)        <span class="c"># 3  행의 개수</span>
+len(g[<span class="n">0</span>])     <span class="c"># 3  열의 개수</span>
+g[<span class="n">2</span>][<span class="n">0</span>] = <span class="n">0</span>   <span class="c"># 값 바꾸기</span></pre>
+    <div class="call"><strong>읽는 순서</strong><code>g[1][2]</code>는 <code>(g[1])[2]</code>예요. 먼저 1번 행 리스트를 꺼내고, 그 안에서 2번 칸을 꺼내요.</div>
+   </div>
+   <div>
+    <table class="mx2" aria-label="g를 표로 그린 그림">
+     <tr><th></th><th>열0</th><th>열1</th><th>열2</th></tr>
+     <tr><th>행0</th><td>3</td><td>8</td><td>1</td></tr>
+     <tr><th>행1</th><td class="rw">6</td><td class="rw">2</td><td class="on">9</td></tr>
+     <tr><th>행2</th><td>4</td><td>7</td><td>5</td></tr>
+    </table>
+    <div class="call tip"><strong>행이 먼저, 열이 나중</strong>수학의 행렬 a<sub>ij</sub>, 엑셀의 '몇 번째 줄의 몇 번째 칸'과 같아요. 좌표 (x, y)처럼 가로를 먼저 쓰지 않도록 주의!</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 격자 도구 -->
+<section class="slide" aria-label="눌러 보는 격자">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>2차원 리스트</div>
+  <h2>눌러 보며 익히는 <code>grid[r][c]</code></h2>
+  <div class="grid2">
+   <div>
+    <div class="grid10" id="g10" aria-label="5행 8열 격자"></div>
+    <div class="out2" id="g10out" aria-live="polite">칸을 눌러 보세요</div>
+   </div>
+   <div>
+<pre class="code">grid = [[<span class="n">0</span>] * <span class="n">8</span> <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">5</span>)]  <span class="c"># 5행 8열</span>
+grid[r][c] = <span class="n">1</span>       <span class="c"># 누른 칸
+
+# 켜진 칸 세기</span>
+cnt = <span class="n">0</span>
+<span class="k">for</span> r <span class="k">in</span> <span class="f">range</span>(<span class="n">5</span>):
+    <span class="k">for</span> c <span class="k">in</span> <span class="f">range</span>(<span class="n">8</span>):
+        <span class="k">if</span> grid[r][c] == <span class="n">1</span>:
+            cnt += <span class="n">1</span></pre>
+    <div class="call"><strong>색종이 문제(2563)의 원리</strong>종이가 덮은 칸을 1로 표시하고 마지막에 1의 개수를 세면 겹친 부분을 두 번 세지 않아요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 입력받기와 이중 for -->
+<section class="slide" aria-label="입력받기와 이중 for">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>2차원 리스트</div>
+  <h2>여러 줄 입력받기, 그리고 이중 for로 돌기</h2>
+  <div class="grid2">
+<pre class="code">n = <span class="f">int</span>(input())                 <span class="c"># 행의 수</span>
+g = []
+<span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(n):
+    g.append(list(map(<span class="f">int</span>, input().split())))
+
+<span class="c"># 행마다 합</span>
+<span class="k">for</span> row <span class="k">in</span> g:
+    print(sum(row))
+
+<span class="c"># 열마다 합</span>
+<span class="k">for</span> c <span class="k">in</span> <span class="f">range</span>(len(g[<span class="n">0</span>])):
+    s = <span class="n">0</span>
+    <span class="k">for</span> r <span class="k">in</span> <span class="f">range</span>(n):
+        s += g[r][c]
+    print(s)
+
+<span class="c"># 전체 합</span>
+total = <span class="n">0</span>
+<span class="k">for</span> row <span class="k">in</span> g:
+    <span class="k">for</span> x <span class="k">in</span> row:
+        total += x</pre>
+   <div>
+    <div class="call"><strong>행 합은 쉽고 열 합은 한 번 더</strong>행은 리스트 하나라 <code>sum(row)</code>로 끝나요. 열은 여러 행에 흩어져 있어서 바깥 반복을 열, 안쪽 반복을 행으로 바꿔 돌아요.</div>
+    <div class="call tip"><strong>앞에서 본 g라면</strong>행 합 12, 17, 16 · 열 합 13, 17, 15 · 전체 45</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: 2차원 인덱스">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>2차원 인덱스</div>
+  <h2><code>g = [[3, 8, 1], [6, 2, 9], [4, 7, 5]]</code>일 때</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+     <tr><td><code>g[0][1]</code></td><td><input class="fill" data-a="8" aria-label="1번"></td><td><code>len(g)</code></td><td><input class="fill" data-a="3" aria-label="5번"></td></tr>
+     <tr><td><code>g[2][0]</code></td><td><input class="fill" data-a="4" aria-label="2번"></td><td><code>sum(g[1])</code></td><td><input class="fill" data-a="17" aria-label="6번"></td></tr>
+     <tr><td><code>g[1]</code></td><td><input class="fill" style="width:8em" data-a="[6, 2, 9]|[6,2,9]" aria-label="3번"></td><td><code>g[0][2] + g[2][0]</code></td><td><input class="fill" data-a="5" aria-label="7번"></td></tr>
+     <tr><td><code>g[-1][-1]</code></td><td><input class="fill" data-a="5" aria-label="4번"></td><td><code>max(g[2])</code></td><td><input class="fill" data-a="7" aria-label="8번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>3번 <code>g[1]</code>은 행 하나라서 리스트예요. 4번 <code>g[-1][-1]</code>은 마지막 행의 마지막 칸, 오른쪽 아래 끝이에요.</p></details>
+ </div>
+</section>
+
+<!-- 7 함정 -->
+<section class="slide" aria-label="2차원 리스트 만들기의 함정">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>2차원 리스트</div>
+  <h2>함정: <code>[[0] * 3] * 3</code>은 같은 행 세 번</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">bad = [[<span class="n">0</span>] * <span class="n">3</span>] * <span class="n">3</span>
+bad[<span class="n">0</span>][<span class="n">0</span>] = <span class="n">1</span>
+print(bad)    <span class="c"># [[1, 0, 0], [1, 0, 0], [1, 0, 0]]  모두 바뀜!</span>
+
+good = [[<span class="n">0</span>] * <span class="n">3</span> <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">3</span>)]
+good[<span class="n">0</span>][<span class="n">0</span>] = <span class="n">1</span>
+print(good)   <span class="c"># [[1, 0, 0], [0, 0, 0], [0, 0, 0]]</span></pre>
+   </div>
+   <div>
+    <div class="call warn"><strong>12차시 별칭 문제</strong><code>* 3</code>은 안쪽 리스트를 <strong>복사하지 않고</strong> 같은 리스트를 세 번 가리켜요. 그래서 한 행을 바꾸면 세 행이 같이 바뀌어요.</div>
+    <div class="call tip"><strong>안전한 방법</strong><code>for _ in range(3)</code>으로 행을 매번 새로 만들어요. 이 모양이 바로 다음에 배울 리스트 컴프리헨션이에요.</div>
+    <div class="call"><strong>1차원은 괜찮다</strong><code>[0] * 3</code>의 원소 0은 바꿀 수 없는 정수라서 문제없어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 컴프리헨션 -->
+<section class="slide" aria-label="리스트 컴프리헨션">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>컴프리헨션</div>
+  <h2>리스트 컴프리헨션: 만드는 규칙을 한 줄로</h2>
+  <div class="comp" aria-label="컴프리헨션의 구조">
+   <span>[</span><span class="ce">x * x</span><span class="cf">for x in range(1, 6)</span><span class="cc">if x % 2 == 1</span><span>]</span>
+   <span>→ [1, 9, 25]</span>
+  </div>
+  <p class="small muted"><span style="color:var(--org)">■ 넣을 값</span> · <span style="color:var(--pur)">■ 무엇을 돌며</span> · <span style="color:var(--grn)">■ 어떤 것만 (생략 가능)</span></p>
+  <div class="grid2">
+<pre class="code"><span class="c"># 반복문으로</span>
+sq = []
+<span class="k">for</span> x <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">6</span>):
+    <span class="k">if</span> x % <span class="n">2</span> == <span class="n">1</span>:
+        sq.append(x * x)
+
+<span class="c"># 컴프리헨션으로</span>
+sq = [x * x <span class="k">for</span> x <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">6</span>) <span class="k">if</span> x % <span class="n">2</span> == <span class="n">1</span>]</pre>
+<pre class="code">[<span class="f">int</span>(d) <span class="k">for</span> d <span class="k">in</span> <span class="s">"2026"</span>]          <span class="c"># [2, 0, 2, 6]</span>
+[w.upper() <span class="k">for</span> w <span class="k">in</span> [<span class="s">"hi"</span>, <span class="s">"ko"</span>]]   <span class="c"># ['HI', 'KO']</span>
+[i <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">13</span>) <span class="k">if</span> <span class="n">12</span> % i == <span class="n">0</span>]
+                              <span class="c"># [1, 2, 3, 4, 6, 12] 약수</span>
+<span class="c"># 여러 줄 입력을 2차원으로</span>
+g = [list(map(<span class="f">int</span>, input().split()))
+     <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(n)]</pre>
+  </div>
+ </div>
+</section>
+
+<!-- 9 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 컴프리헨션 결과">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>컴프리헨션 결과</div>
+  <h2>만들어지는 리스트(또는 값)는?</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+     <tr><td><code>[x * 2 for x in range(4)]</code></td><td><input class="fill" style="width:12em" data-a="[0, 2, 4, 6]|[0,2,4,6]" aria-label="1번"></td></tr>
+     <tr><td><code>[x for x in range(10) if x % 3 == 0]</code></td><td><input class="fill" style="width:12em" data-a="[0, 3, 6, 9]|[0,3,6,9]" aria-label="2번"></td></tr>
+     <tr><td><code>[len(w) for w in "I love Korea".split()]</code></td><td><input class="fill" style="width:12em" data-a="[1, 4, 5]|[1,4,5]" aria-label="3번"></td></tr>
+     <tr><td><code>len([x for x in range(1, 21) if 20 % x == 0])</code></td><td><input class="fill" style="width:12em" data-a="6" aria-label="4번"></td></tr>
+     <tr><td><code>sum([x * x for x in range(1, 4)])</code></td><td><input class="fill" style="width:12em" data-a="14" aria-label="5번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>4번은 20의 약수 1, 2, 4, 5, 10, 20 여섯 개예요. 5번은 1 + 4 + 9 = 14.</p></details>
+ </div>
+</section>
+
+<!-- 10 행렬 덧셈 실행 -->
+<section class="slide" aria-label="예시 프로그래밍: 행렬 덧셈">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>행렬 덧셈: 같은 자리끼리 더한다 (백준 2738)</h2>
+  <p><code>print(*row)</code>는 리스트의 값들을 공백으로 띄어 출력해요. <code>print(" ".join(map(str, row)))</code>와 같아요.</p>
+  <div id="run1"></div>
+ </div>
+</section>
+
+<!-- 11 전치와 최댓값 위치 -->
+<section class="slide" aria-label="전치와 최댓값 위치">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>행렬</div>
+  <h2>행과 열 바꾸기(전치), 가장 큰 칸 찾기</h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="c"># 전치: t[j][i] = g[i][j]</span>
+n, m = len(g), len(g[<span class="n">0</span>])
+t = [[<span class="n">0</span>] * n <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(m)]   <span class="c"># m행 n열</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(n):
+    <span class="k">for</span> j <span class="k">in</span> <span class="f">range</span>(m):
+        t[j][i] = g[i][j]</pre>
+    <div class="row">
+     <table class="mx2" aria-label="g"><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>4</td><td>5</td><td>6</td></tr></table>
+     <span style="font-size:24px">→</span>
+     <table class="mx2" aria-label="t"><tr><td>1</td><td>4</td></tr><tr><td>2</td><td>5</td></tr><tr><td>3</td><td>6</td></tr></table>
+    </div>
+   </div>
+   <div>
+    <div class="call"><strong>열 합을 쉽게</strong>전치하면 열이 행이 되어 <code>[sum(r) for r in t]</code>로 열 합을 구할 수 있어요.</div>
+    <div class="call tip"><strong>가장 큰 칸 찾기(2566)</strong>10차시 최댓값 갱신을 이중 for 안에서 해요. 값과 함께 행 번호, 열 번호도 기억해요. 바로 다음 빈칸 코드에서 완성해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 최댓값 위치 빈칸">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>빈칸 코드 완성</div>
+  <h2>9 × 9 격자에서 가장 큰 수와 위치 (백준 2566)</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">g = [list(map(<span class="f">int</span>, input().split())) <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<input class="blank narrow fill" data-a="9" aria-label="빈칸 1">)]
+best, r, c = -<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">9</span>):
+    <span class="k">for</span> j <span class="k">in</span> <span class="f">range</span>(<span class="n">9</span>):
+        <span class="k">if</span> g[i][j] <input class="blank narrow fill" data-a=">" aria-label="빈칸 2"> best:
+            best = <input class="blank fill" data-a="g[i][j]" aria-label="빈칸 3">
+            r, c = i + <span class="n">1</span>, j <input class="blank narrow fill" data-a="+" aria-label="빈칸 4"> <span class="n">1</span>
+print(best)
+print(r, c)</pre>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call warn"><strong>왜 +1?</strong>문제는 행과 열을 1부터 세지만 파이썬 인덱스는 0부터예요. 출력할 때 1씩 더해요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>격자의 수가 0 이상이라 best를 −1로 시작했어요. 모든 칸이 0이어도 첫 칸에서 갱신돼 위치 1 1이 나와요. <code>&gt;=</code>를 쓰면 같은 값 중 마지막 위치가 나와요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 O/X -->
+<section class="slide" aria-label="참일까 거짓일까">
+ <div class="in">
+  <div class="kick"><b>정리 점검</b>O/X</div>
+  <h2><code>g = [[1, 2], [3, 4]]</code>일 때, 참일까?</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>참이면 한 번 눌러 O, 거짓이면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>점검 방법</strong>행이 먼저, 열이 나중. range는 끝을 포함하지 않아요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p><code>len(g)</code>는 행의 개수 2예요. <code>[i * i for i in range(3)]</code>은 0부터라 [0, 1, 4]예요. <code>[[0] * 2] * 2</code>는 같은 행을 가리켜서 한 칸만 바꿔도 두 행이 모두 바뀌어요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 백준 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">입력이 '행의 수, 열의 수' 순서인지 먼저 확인하세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 15 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>2차원 리스트</h3><code>g[행][열]</code><br>len(g) 행 수 · len(g[0]) 열 수</div>
+   <div><h3>만들기</h3><code>[[0] * m for _ in range(n)]</code><br><code>[[0] * m] * n</code>은 함정</div>
+   <div><h3>컴프리헨션</h3><code>[값 for x in 모음 if 조건]</code></div>
+   <div><h3>이중 for</h3>행 합 · 열 합 · 전체 합<br>행렬 덧셈 · 전치 · 최댓값 위치</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 14차시 튜플 · 딕셔너리 · 집합</strong>이름으로 값을 찾는 딕셔너리, 중복을 없애는 집합으로 빈도 세기와 중복 제거를 해요.</div>
+  <div class="call tip"><strong>과제</strong>백준 2563(색종이) 풀기. 1018(체스판 다시 칠하기) 도전.</div>
+ </div>
+</section>
+
+<!-- 16 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 4장: 눌러 보는 격자 */
+{
+  const R = 5, C = 8, box = document.getElementById('g10'), out = document.getElementById('g10out');
+  const on = Array.from({ length: R }, () => Array(C).fill(0));
+  let h = '';
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) h += `<button data-r="${r}" data-c="${c}" aria-label="grid[${r}][${c}]">${r},${c}</button>`;
+  box.innerHTML = h;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const r = +b.dataset.r, c = +b.dataset.c;
+    on[r][c] = on[r][c] ? 0 : 1; b.classList.toggle('on', !!on[r][c]);
+    const cnt = on.flat().filter(Boolean).length;
+    out.textContent = `grid[${r}][${c}] = ${on[r][c]}   ·   켜진 칸 ${cnt}개`;
+    PY.track('tool', 'grid', { r, c, v: on[r][c] });
+  });
+}
+
+/* 10장: 행렬 덧셈 */
+{
+  const A = [[1, 2], [3, 4]], B = [[5, 6], [7, 8]];
+  const steps = [[0, 'n = 2\nm = 2', null], [1, 'A = [[1, 2], [3, 4]]', null], [2, 'B = [[5, 6], [7, 8]]', null]];
+  for (let i = 0; i < 2; i++) {
+    steps.push([3, `i = ${i}`, null]);
+    const row = [];
+    steps.push([4, `i = ${i}\nrow = []`, null]);
+    for (let j = 0; j < 2; j++) {
+      steps.push([5, `i = ${i}\nj = ${j}\nrow = [${row.join(', ')}]`, null]);
+      row.push(A[i][j] + B[i][j]);
+      steps.push([6, `A[${i}][${j}] + B[${i}][${j}] = ${A[i][j]} + ${B[i][j]}\nrow = [${row.join(', ')}]`, null]);
+    }
+    steps.push([7, `row = [${row.join(', ')}]`, row.join(' ')]);
+  }
+  PY.runner('#run1', { code: ['n, m = 2, 2','A = [[1, 2], [3, 4]]','B = [[5, 6], [7, 8]]','for i in range(n):','    row = []','    for j in range(m):','        row.append(A[i][j] + B[i][j])','    print(*row)'], steps, speed: 700 });
+}
+
+/* 13장: 참이면 O (1), 거짓이면 X (0) */
+PY.chips('#chips', [['g[1][0] == 3',1],['g[0][1] == 3',0],['len(g) == 4',0],['len(g[0]) == 2',1],['g[-1][-1] == 4',1],['[x for x in range(5) if x > 2] == [3, 4]',1],['[i * i for i in range(3)] == [1, 4, 9]',0],['[[0] * 2] * 2 에서 한 칸을 바꾸면 한 행만 바뀐다',0]]);
+
+/* 14장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[2738,'행렬 덧셈','같은 자리끼리'],[2566,'최댓값','손으로 채우기 ③'],[10798,'세로읽기','길이가 다른 행 주의'],[2563,'색종이','100 × 100 격자에 표시']]],
+ ['응용','var(--org)',[[2167,'2차원 배열의 합','범위의 합을 이중 for로'],[1100,'하얀 칸','(행 + 열) % 2 == 0'],[2669,'직사각형 네개의 합집합의 면적','색종이와 같은 방법']]],
+ ['도전','var(--pur)',[[1018,'체스판 다시 칠하기','8 × 8 위치마다 다시 칠할 칸 세기'],[11660,'구간 합 구하기 5','누적 합 표를 미리 만들기'],[9935,'문자열 폭발','리스트를 스택처럼 쓰기']]]
+]);
+
+/* 16장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>

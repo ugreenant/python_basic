@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18차시 종합 평가</title>
+<meta name="claude:search" content="파이썬 기초 18차시 '종합 평가' 수업용 슬라이드 덱입니다. 1~17차시 다섯 단원의 핵심을 한 장으로 정리하고, 35분 타이머와 함께 백준 문제 6개로 모의 평가를 치른 뒤, 곱셈·주사위 세개·약수 구하기·그룹 단어 체커·단어 정렬·소수 문제의 해설 코드와 자주 하는 실수를 살펴봅니다. 종합 손으로 채우기와 O/X, 문제 해결 전략, AI 과정으로 이어지는 다음 단계 안내, 로그인 후 제출하는 종합 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.units div{background:var(--card);border-radius:14px;padding:10px 14px;border-top:5px solid var(--pur)}
+.units div:nth-child(2){border-top-color:var(--grn)}.units div:nth-child(3){border-top-color:var(--org)}.units div:nth-child(4){border-top-color:#2b6cb0}.units div:nth-child(5){border-top-color:#7a2b6b}
+.units h3{margin:0 0 4px}
+.units p{margin:0;font-size:15px}
+.timer{font:800 72px "JetBrains Mono",monospace;text-align:center;letter-spacing:2px;margin:6px 0}
+.timer.warn{color:var(--org)}
+.mt{width:100%;border-collapse:collapse}
+.mt td,.mt th{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0}
+.road div{background:var(--card);border-radius:14px;padding:10px 14px}
+.road b{color:var(--pur)}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="18">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 마무리</div>
+   <h1>18차시<br>종합 평가</h1>
+   <p class="sub">17차시 동안 배운 것으로 백준 모의 평가를 치르고, 해설과 함께 다음 과정으로</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">모의 평가 6문제</span><span class="badge">해설 6개</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="18차시 흐름">
+   <div><div class="lab">복습</div><div class="term">1 ~ 5단원 한 장 정리</div></div>
+   <div class="arrow">↓ 35분 타이머</div>
+   <div><div class="lab">모의 평가</div><div class="term">백준 6문제</div></div>
+   <div class="arrow">↓ 해설과 자주 하는 실수</div>
+   <div><div class="lab">다음 과정</div><div class="term">AI 과정으로</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 목표와 진행 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>오늘의 목표와 진행</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면</h3>
+    <ol class="goals">
+     <li>제한 시간 안에 문제를 읽고, 계획하고, 코드로 옮길 수 있다.</li>
+     <li>내가 어느 단원에 강하고 약한지 알 수 있다.</li>
+     <li>틀린 이유를 해설과 비교해 스스로 고칠 수 있다.</li>
+     <li>AI 과정에서 무엇을 배우는지, 지금 배운 것이 어디에 쓰이는지 안다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>복습</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>모의 평가</span><i style="width:100%;background:var(--org)">35분 · 백준 6문제</i></div>
+     <div><span>해설</span><i style="width:42%">12분</i></div>
+     <div><span>안내</span><i style="width:24%;background:var(--grn)">8분 · 다음 과정</i></div>
+    </div>
+    <div class="call tip"><strong>평가의 목적</strong>등수가 아니라 '내가 혼자 할 수 있는 것'을 확인하는 시간이에요. 막히면 건너뛰고, 끝난 뒤 해설로 꼭 다시 풀어 보세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 한 장 정리 -->
+<section class="slide" aria-label="다섯 단원 한 장 정리">
+ <div class="in">
+  <div class="kick">복습</div>
+  <h2>17차시를 한 장으로</h2>
+  <div class="units">
+   <div><h3>1단원 데이터 표현</h3><p>2·8·16진수 · <code>bin</code> <code>int(x, 2)</code><br>2의 보수 · 부동소수점 오차<br>ASCII · UTF-8 · <code>ord</code> <code>chr</code></p></div>
+   <div><h3>2단원 입출력 · 연산</h3><p><code>map(int, input().split())</code><br>f-string · <code>//</code> <code>%</code> <code>**</code><br>논리 · 비트 연산</p></div>
+   <div><h3>3단원 제어 구조</h3><p>if / elif / else<br>while · for · range<br>break · continue · 소수 · 호제법</p></div>
+   <div><h3>4단원 자료 구조</h3><p>슬라이싱 · 문자열 메서드<br>리스트 · 2차원 · 컴프리헨션<br>튜플 · 딕셔너리 · 집합</p></div>
+   <div><h3>5단원 함수와 활용</h3><p>def · return · 스코프<br>재귀 · lambda · <code>sorted(key=)</code><br>파일 · try / except</p></div>
+  </div>
+  <div class="call"><strong>내 기록 확인</strong>지금까지의 확인 문제 점수와 차시별 진도는 <a href="../login.html">내 기록</a>에서 볼 수 있어요. 점수가 낮은 단원의 해설을 평가 전에 한 번 훑어보세요.</div>
+ </div>
+</section>
+
+<!-- 4 평가 안내 -->
+<section class="slide" aria-label="모의 평가 안내">
+ <div class="in">
+  <div class="kick">모의 평가</div>
+  <h2>평가 안내와 문제 해결 순서</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>규칙</h3>
+    <ul>
+     <li>시간 35분, 6문제. 쉬운 문제부터 순서대로 놓았어요.</li>
+     <li>백준에 제출해 '맞았습니다!!'가 나오면 해결.</li>
+     <li>교안과 내 코드를 봐도 돼요. 친구와 AI에게 묻기는 안 돼요.</li>
+     <li>10분 넘게 막히면 다음 문제로 넘어가요.</li>
+    </ul>
+   </div>
+   <div>
+    <div class="call"><strong>문제 해결 5단계</strong>① 입력과 출력 형식 읽기 ② 예제를 손으로 풀어 보기 ③ 단계를 한국어로 적기 ④ 코드로 옮기기 ⑤ 예제와 <strong>경계값</strong>(가장 작은 값, 가장 큰 값, 같은 값)으로 시험하기</div>
+    <div class="call tip"><strong>시간 어림</strong>파이썬은 1초에 대략 1천만 번 안팎의 간단한 연산을 해요. 입력 크기 N이 10만인데 이중 반복(N²)이면 시간 초과를 의심하세요.</div>
+    <div class="call warn"><strong>자주 틀리는 이유</strong>출력 형식(공백, 줄바꿈), 문자열을 int로 안 바꿈, range 끝값, 0이나 1 같은 경계값.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 모의 평가 -->
+<section class="slide" aria-label="모의 평가 문제">
+ <div class="in">
+  <div class="kick">모의 평가</div>
+  <h2>모의 평가: 35분, 6문제</h2>
+  <div class="grid2">
+   <div>
+    <div class="probs" id="probs"></div>
+   </div>
+   <div class="box">
+    <div class="timer" id="tm" aria-live="off">35:00</div>
+    <div class="row" style="justify-content:center"><button class="btn" id="tmGo">시작</button><button class="btn ghost" id="tmReset">처음부터</button></div>
+    <p class="small muted" style="text-align:center" id="tmMsg">시작을 누르면 시간이 흘러요. 화면을 넘겨도 계속 흘러요.</p>
+    <div class="call tip"><strong>보너스 (시간이 남으면)</strong><a href="https://www.acmicpc.net/problem/2447" target="_blank" rel="noopener">2447 별 찍기 - 10</a> · 재귀</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 해설 1 -->
+<section class="slide" aria-label="해설: 곱셈과 주사위 세개">
+ <div class="in">
+  <div class="kick"><b>해설 1 · 2</b>입출력 · 조건</div>
+  <h2>2588 곱셈 · 2480 주사위 세개</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">a = <span class="f">int</span>(input())
+b = input()                 <span class="c"># 자리별로 쓰려고 문자열로</span>
+<span class="k">for</span> d <span class="k">in</span> reversed(b):      <span class="c"># 일의 자리부터</span>
+    print(a * <span class="f">int</span>(d))
+print(a * <span class="f">int</span>(b))</pre>
+    <div class="call"><strong>핵심</strong>b를 문자열로 두면 자릿수를 글자로 꺼낼 수 있어요(11차시). 수로 하려면 <code>b % 10</code>, <code>b // 10 % 10</code>, <code>b // 100</code>(6차시).</div>
+   </div>
+   <div>
+<pre class="code">a, b, c = map(<span class="f">int</span>, input().split())
+<span class="k">if</span> a == b == c:
+    print(<span class="n">10000</span> + a * <span class="n">1000</span>)
+<span class="k">elif</span> a == b <span class="k">or</span> a == c:
+    print(<span class="n">1000</span> + a * <span class="n">100</span>)
+<span class="k">elif</span> b == c:
+    print(<span class="n">1000</span> + b * <span class="n">100</span>)
+<span class="k">else</span>:
+    print(max(a, b, c) * <span class="n">100</span>)</pre>
+    <div class="call warn"><strong>자주 하는 실수</strong>'셋 다 같음'을 먼저 검사해야 해요. 순서를 바꾸면 3 3 3이 '둘만 같음'으로 잘못 계산돼요(7차시 elif는 위에서부터 처음 참인 것 하나).</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 해설 2 -->
+<section class="slide" aria-label="해설: 약수 구하기와 그룹 단어 체커">
+ <div class="in">
+  <div class="kick"><b>해설 3 · 4</b>반복 · 문자열</div>
+  <h2>2501 약수 구하기 · 1316 그룹 단어 체커</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">n, k = map(<span class="f">int</span>, input().split())
+c = <span class="n">0</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, n + <span class="n">1</span>):
+    <span class="k">if</span> n % i == <span class="n">0</span>:
+        c += <span class="n">1</span>
+        <span class="k">if</span> c == k:
+            print(i)
+            <span class="k">break</span>
+<span class="k">else</span>:                   <span class="c"># break 없이 끝나면</span>
+    print(<span class="n">0</span>)</pre>
+    <div class="call"><strong>핵심</strong>약수를 작은 것부터 세다가 K번째에서 멈춰요. 10차시 for-else를 쓰면 '없으면 0'이 깔끔해요.</div>
+   </div>
+   <div>
+<pre class="code">n = <span class="f">int</span>(input())
+cnt = <span class="n">0</span>
+<span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(n):
+    w = input()
+    seen = set()
+    prev = <span class="s">""</span>
+    ok = <span class="k">True</span>
+    <span class="k">for</span> ch <span class="k">in</span> w:
+        <span class="k">if</span> ch != prev:          <span class="c"># 새 묶음 시작</span>
+            <span class="k">if</span> ch <span class="k">in</span> seen:      <span class="c"># 전에 나왔던 글자</span>
+                ok = <span class="k">False</span>
+                <span class="k">break</span>
+            seen.add(ch)
+        prev = ch
+    <span class="k">if</span> ok:
+        cnt += <span class="n">1</span>
+print(cnt)</pre>
+    <div class="call warn"><strong>자주 하는 실수</strong>"aabb"처럼 연속된 같은 글자는 괜찮아요. '바로 앞 글자와 다를 때'만 검사해야 해요. 14차시 집합의 빠른 in을 썼어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 해설 3 -->
+<section class="slide" aria-label="해설: 단어 정렬과 소수">
+ <div class="in">
+  <div class="kick"><b>해설 5 · 6</b>정렬 · 함수</div>
+  <h2>1181 단어 정렬 · 2581 소수</h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="k">import</span> sys
+input = sys.stdin.readline
+n = <span class="f">int</span>(input())
+words = {input().strip() <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(n)}
+ans = sorted(words, key=<span class="k">lambda</span> w: (len(w), w))
+print(<span class="s">"\n"</span>.join(ans))</pre>
+    <div class="call"><strong>핵심</strong>중복 제거는 집합(14차시), 두 기준 정렬은 튜플 key(16차시). 집합 컴프리헨션 <code>{… for …}</code>은 13차시 리스트 컴프리헨션과 같은 모양이에요.</div>
+    <div class="call warn"><strong>자주 하는 실수</strong>sys.stdin.readline은 줄 끝 \n까지 읽어요. strip()을 빼면 길이가 1씩 늘어 정렬이 틀려요.</div>
+   </div>
+   <div>
+<pre class="code"><span class="k">def</span> <span class="f">is_prime</span>(x):
+    <span class="k">if</span> x &lt; <span class="n">2</span>:
+        <span class="k">return</span> <span class="k">False</span>
+    i = <span class="n">2</span>
+    <span class="k">while</span> i * i &lt;= x:
+        <span class="k">if</span> x % i == <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">False</span>
+        i += <span class="n">1</span>
+    <span class="k">return</span> <span class="k">True</span>
+
+m = <span class="f">int</span>(input())
+n = <span class="f">int</span>(input())
+primes = [x <span class="k">for</span> x <span class="k">in</span> <span class="f">range</span>(m, n + <span class="n">1</span>) <span class="k">if</span> is_prime(x)]
+<span class="k">if</span> primes:
+    print(sum(primes))
+    print(primes[<span class="n">0</span>])
+<span class="k">else</span>:
+    print(-<span class="n">1</span>)</pre>
+    <div class="call warn"><strong>자주 하는 실수</strong>1을 소수로 셈, 빈 리스트에 min을 씀(ValueError). 15차시 함수로 나누면 is_prime만 따로 시험해 볼 수 있어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 손으로 채우기 -->
+<section class="slide" aria-label="손으로 채우기: 종합">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기</b>종합</div>
+  <h2>1 ~ 17차시 종합: 결과는?</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>결과</th><th>코드</th><th>결과</th></tr></thead>
+    <tbody>
+     <tr><td><code>int("1010", 2)</code></td><td><input class="fill" data-a="10" aria-label="1번"></td><td><code>sum([i for i in range(1, 6)])</code></td><td><input class="fill" data-a="15" aria-label="5번"></td></tr>
+     <tr><td><code>17 % 5 + 17 // 5</code></td><td><input class="fill" data-a="5" aria-label="2번"></td><td><code>(lambda x: x % 3)(10)</code></td><td><input class="fill" data-a="1" aria-label="6번"></td></tr>
+     <tr><td><code>"Korea"[1:3]</code></td><td><input class="fill" data-a="or" aria-label="3번"></td><td><code>0.1 + 0.2 == 0.3</code></td><td><input class="fill" data-a="False" data-exact="1" aria-label="7번"></td></tr>
+     <tr><td><code>len(set("hello"))</code></td><td><input class="fill" data-a="4" aria-label="4번"></td><td><code>ord("B") - ord("A")</code></td><td><input class="fill" data-a="1" aria-label="8번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>각 문제는 2, 6, 11, 14, 13, 16, 3, 4차시 내용이에요. 틀린 문제의 차시 교안을 다시 열어 보세요.</p></details>
+ </div>
+</section>
+
+<!-- 10 O/X -->
+<section class="slide" aria-label="종합 O/X">
+ <div class="in">
+  <div class="kick"><b>정리 점검</b>O/X</div>
+  <h2>맞는 말일까?</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>맞으면 한 번 눌러 O, 틀리면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>range는 끝을 포함하지 않아요(9차시). 문자열은 바꿀 수 없고 리스트는 바꿀 수 있어요(11 · 12차시). 딕셔너리의 in은 키를 검사해요(14차시). break는 가장 안쪽 반복 하나만 끝내요(10차시).</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 다음 과정 -->
+<section class="slide" aria-label="다음 과정 안내">
+ <div class="in">
+  <div class="kick">다음 과정</div>
+  <h2>파이썬 기초 다음은 AI 과정</h2>
+  <div class="road">
+   <div><b>리스트 → 배열</b><br>numpy로 수천만 개의 수를 한 번에 계산해요. 13차시 2차원 리스트가 행렬, 이미지가 돼요.</div>
+   <div><b>CSV → 데이터프레임</b><br>pandas로 17차시의 성적표 같은 표 데이터를 읽고, 거르고, 요약해요.</div>
+   <div><b>반복 · 함수 → 학습</b><br>모델은 '예측 → 오차 계산 → 조금 고치기'를 수없이 반복하는 함수예요.</div>
+   <div><b>2진수 · 부동소수점 → AI 연산</b><br>1단원에서 배운 수의 표현이 AI 칩과 모델 크기를 이해하는 바탕이 돼요.</div>
+  </div>
+  <div class="call tip"><strong>방학 동안 추천</strong>백준 '단계별로 풀어보기'의 1 ~ 13단계를 이어서 풀어 보세요. 대부분 이 과정에서 배운 내용으로 풀 수 있어요. solved.ac 클래스 1 · 2 문제도 좋아요.</div>
+ </div>
+</section>
+
+<!-- 12 마무리 -->
+<section class="slide" aria-label="마무리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>18차시 동안 수고 많았어요</h2>
+  <div class="sum">
+   <div><h3>표현하기</h3>컴퓨터가 수와 글자를 0과 1로 담는 방법</div>
+   <div><h3>흐름 만들기</h3>조건과 반복으로 원하는 순서대로 실행</div>
+   <div><h3>담아 두기</h3>문자열 · 리스트 · 딕셔너리 · 집합</div>
+   <div><h3>나누어 풀기</h3>함수와 재귀로 큰 문제를 작은 문제로</div>
+  </div>
+  <div class="call"><strong>오늘 할 일</strong>① 모의 평가에서 못 푼 문제를 해설을 보지 않고 다시 풀기 ② 아래 확인 문제 제출하기 ③ <a href="../login.html">내 기록</a>에서 18차시 전체 점수 확인하기</div>
+ </div>
+</section>
+
+<!-- 13 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>종합 확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 5장: 모의 평가 문제 */
+PY.problems('#probs', [
+ ['1 · 2','var(--grn)',[[2588,'곱셈','입출력 · 연산 (5 · 6차시)'],[2480,'주사위 세개','조건문 (7차시)']]],
+ ['3 · 4','var(--org)',[[2501,'약수 구하기','반복 (8 ~ 10차시)'],[1316,'그룹 단어 체커','문자열 · 집합 (11 · 14차시)']]],
+ ['5 · 6','var(--pur)',[[1181,'단어 정렬','집합 · 정렬 (14 · 16차시)'],[2581,'소수','함수 · 소수 (10 · 15차시)']]]
+]);
+
+/* 5장: 35분 타이머 */
+{
+  const el = document.getElementById('tm'), go = document.getElementById('tmGo'), msg = document.getElementById('tmMsg');
+  const TOTAL = 35 * 60;
+  let left = TOTAL, end = null, timer = null;
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  function tick() {
+    left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    el.textContent = fmt(left); el.classList.toggle('warn', left <= 300);
+    if (left === 0) { clearInterval(timer); timer = null; go.textContent = '시작'; msg.textContent = '시간 끝! 제출한 문제를 확인하고 해설로 넘어가요.'; PY.track('tool', 'exam_timer', { done: true }); }
+  }
+  go.onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; go.textContent = '이어서'; msg.textContent = '잠시 멈췄어요.'; return; }
+    if (left === 0) left = TOTAL;
+    end = Date.now() + left * 1000; timer = setInterval(tick, 250); go.textContent = '멈춤';
+    msg.textContent = '평가 중이에요. 쉬운 문제부터!'; PY.track('tool', 'exam_timer', { start: left });
+  };
+  document.getElementById('tmReset').onclick = () => { clearInterval(timer); timer = null; left = TOTAL; el.textContent = fmt(left); el.classList.remove('warn'); go.textContent = '시작'; msg.textContent = '시작을 누르면 시간이 흘러요.'; };
+}
+
+/* 10장: 맞으면 O (1), 틀리면 X (0) */
+PY.chips('#chips', [['파이썬 int에는 오버플로가 없다',1],['range(1, 5)에는 5가 들어 있다',0],['문자열은 s[0] = "a"로 바꿀 수 있다',0],['리스트는 a[0] = 1로 바꿀 수 있다',1],['딕셔너리의 in은 값을 검사한다',0],['return이 없는 함수는 None을 돌려준다',1],['break는 바깥 반복까지 모두 끝낸다',0],['with 블록이 끝나면 파일이 자동으로 닫힌다',1]]);
+
+/* 13장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>
