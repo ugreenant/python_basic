@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10차시 반복 응용</title>
+<meta name="claude:search" content="파이썬 기초 10차시 '반복 응용' 수업용 슬라이드 덱입니다. 반복을 중간에 끝내는 break와 건너뛰는 continue, while True 패턴, for-else, 소수 판별과 제곱근까지만 검사하는 이유, 유클리드 호제법으로 최대공약수와 최소공배수 구하기, 최댓값 갱신 패턴을 다룹니다. 실행 따라가기, 손으로 채우는 출력 예측과 호제법 추적표, 소수 판별 빈칸 코드, 백준 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:10px 0}
+.cmp>div{background:var(--card);border-radius:14px;padding:12px 16px;border-left:6px solid var(--org)}
+.cmp>div.good{border-left-color:var(--grn)}
+.cmp .big{font:800 28px "JetBrains Mono",monospace}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.why span{font:700 16px "JetBrains Mono",monospace;padding:6px 10px;border-radius:8px;border:2px solid var(--pur);background:color-mix(in srgb,var(--pur) 10%,var(--bg))}
+.why span.m{border-color:var(--org);background:color-mix(in srgb,var(--org) 14%,var(--bg))}
+.vs{border-collapse:collapse}.vs td,.vs th{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="10">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 3단원 제어 구조</div>
+   <h1>10차시<br>반복 응용</h1>
+   <p class="sub">break와 continue로 반복을 다듬고, 소수와 최대공약수를 빠르게 구하기</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 11문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="소수 판별 흐름">
+   <div><div class="lab">입력</div><div class="term">1000003</div></div>
+   <div class="arrow">↓ 2부터 나눠 보기 · 나누어떨어지면 break</div>
+   <div><div class="lab">검사 횟수</div><div class="term">2 ~ 1000002 : 약 100만 번<br>i × i ≤ n : 약 1000번</div></div>
+   <div class="arrow">↓</div>
+   <div><div class="lab">출력</div><div class="term">소수</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li><code>break</code>와 <code>continue</code>가 반복의 흐름을 어떻게 바꾸는지 설명할 수 있다.</li>
+     <li><code>while True</code>와 break로 끝 신호가 있는 입력을 처리할 수 있다.</li>
+     <li>소수 판별을 √n까지만 검사하도록 만들 수 있다.</li>
+     <li>유클리드 호제법으로 최대공약수와 최소공배수를 구할 수 있다.</li>
+     <li>반복하며 최댓값 · 최솟값을 갱신할 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · break·소수·호제법</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 추적표·빈칸</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>8차시 while, 9차시 for에 오늘의 break · continue를 더하면 3단원 제어 구조가 완성돼요. 8차시 2501 약수 구하기도 오늘 더 빨라져요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 break -->
+<section class="slide" aria-label="break">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>반복의 흐름 바꾸기</div>
+  <h2><code>break</code>: 지금 바로 반복을 끝낸다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="c"># 처음으로 7의 배수인 수 찾기</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">20</span>, <span class="n">100</span>):
+    <span class="k">if</span> i % <span class="n">7</span> == <span class="n">0</span>:
+        print(i)        <span class="c"># 21</span>
+        <span class="k">break</span>           <span class="c"># 22 ~ 99는 보지 않음</span>
+
+<span class="c"># 8차시 백준 10952를 while True로</span>
+<span class="k">while</span> <span class="k">True</span>:
+    a, b = map(<span class="f">int</span>, input().split())
+    <span class="k">if</span> a == <span class="n">0</span> <span class="k">and</span> b == <span class="n">0</span>:
+        <span class="k">break</span>
+    print(a + b)</pre>
+   </div>
+   <div>
+    <div class="call"><strong>while True + break</strong>"일단 계속 돌고, 끝낼 때가 오면 빠져나온다." 입력을 한 번만 쓰면 돼서 8차시 방식보다 짧아요. 반복 안에 break가 꼭 있어야 해요.</div>
+    <div class="call warn"><strong>가장 안쪽 반복 하나만</strong>중첩 반복 안의 break는 자신을 감싼 <strong>가장 가까운</strong> 반복 하나만 끝내요. 바깥 반복은 계속 돌아요.</div>
+    <div class="call tip"><strong>찾으면 멈추기</strong>답을 찾은 뒤에도 끝까지 도는 것은 시간 낭비예요. 백준의 시간 초과를 줄이는 첫 번째 방법이에요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 continue -->
+<section class="slide" aria-label="continue">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>반복의 흐름 바꾸기</div>
+  <h2><code>continue</code>: 이번 회차만 건너뛴다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code"><span class="c"># 3의 배수만 빼고 더하기</span>
+s = <span class="n">0</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">10</span>):
+    <span class="k">if</span> i % <span class="n">3</span> == <span class="n">0</span>:
+        <span class="k">continue</span>        <span class="c"># 아래 줄을 건너뛰고 다음 i로</span>
+    s += i
+print(s)                <span class="c"># 27</span></pre>
+    <div class="why"><span>1</span><span>2</span><span class="m">3</span><span>4</span><span>5</span><span class="m">6</span><span>7</span><span>8</span><span class="m">9</span></div>
+    <p class="small muted">주황 칸에서 continue가 실행돼 s에 더해지지 않아요. 1 + 2 + 4 + 5 + 7 + 8 = 27</p>
+   </div>
+   <div>
+    <div class="scroll">
+     <table class="vs" style="width:100%">
+      <tr><th></th><th>break</th><th>continue</th></tr>
+      <tr><td>무엇을</td><td>반복 <strong>전체</strong>를 끝냄</td><td><strong>이번 회차</strong>의 남은 줄만 건너뜀</td></tr>
+      <tr><td>다음은</td><td>반복 다음 줄</td><td>for: 다음 값 · while: 조건 검사</td></tr>
+     </table>
+    </div>
+    <div class="call warn"><strong>while에서 continue 주의</strong>while 안에서 <code>i += 1</code>보다 continue가 먼저 실행되면 i가 바뀌지 않아 무한 반복이 돼요. 변화는 continue보다 위에 두세요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 손으로 채우기 ① -->
+<section class="slide" aria-label="손으로 채우기: break와 continue 결과 예측">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>결과 예측</div>
+  <h2>break와 continue가 있을 때의 출력은?</h2>
+  <p class="muted">여러 수가 나오면 한 칸씩 띄어 쓰세요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>출력</th></tr></thead>
+    <tbody>
+     <tr><td><code>for i in range(1, 10):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if i == 4: break</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(i, end=" ")</code></td><td><input class="fill" style="width:10em" data-a="1 2 3" aria-label="1번"></td></tr>
+     <tr><td><code>for i in range(1, 8):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if i % 2 == 0: continue</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(i, end=" ")</code></td><td><input class="fill" style="width:10em" data-a="1 3 5 7" aria-label="2번"></td></tr>
+     <tr><td><code>n = 0</code><br><code>while True:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;n += 3</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if n &gt; 10: break</code><br><code>print(n)</code></td><td><input class="fill" style="width:10em" data-a="12" aria-label="3번"></td></tr>
+     <tr><td><code>for i in range(2, 20):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if 91 % i == 0: break</code><br><code>print(i)</code></td><td><input class="fill" style="width:10em" data-a="7" aria-label="4번"></td></tr>
+     <tr><td><code>c = 0</code><br><code>for i in range(3):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;for j in range(5):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if j == 2: break</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c += 1</code><br><code>print(c)</code></td><td><input class="fill" style="width:10em" data-a="6" aria-label="5번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>4번: 91 = 7 × 13이라 처음 나누어떨어지는 7에서 멈춰요. 91은 소수처럼 보이지만 아니에요. 5번: break는 안쪽 반복만 끝내서 바깥 3번 × 안쪽 2번 = 6이에요.</p></details>
+ </div>
+</section>
+
+<!-- 6 소수 판별 실행 -->
+<section class="slide" aria-label="예시 프로그래밍: 소수 판별">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>소수 판별: 나누어떨어지는 수를 찾으면 바로 멈춘다</h2>
+  <p>소수는 1과 자기 자신으로만 나누어떨어지는 2 이상의 정수예요. 15는 3에서 나누어떨어져 더 볼 필요가 없어요.</p>
+  <div id="run1"></div>
+ </div>
+</section>
+
+<!-- 7 √n -->
+<section class="slide" aria-label="제곱근까지만 검사">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>소수</div>
+  <h2>왜 <code>i * i &lt;= n</code>까지만 검사해도 될까?</h2>
+  <div class="grid2">
+   <div>
+    <p>36의 약수를 짝지어 보면 한쪽은 항상 6(= √36) 이하예요.</p>
+    <div class="why"><span>1 × 36</span><span>2 × 18</span><span>3 × 12</span><span>4 × 9</span><span class="m">6 × 6</span></div>
+    <p>n이 소수가 아니라면 <strong>√n 이하의 약수가 반드시 하나는</strong> 있어요. 그러니 √n까지 나눠 봐서 없으면 소수예요.</p>
+<pre class="code">n = <span class="f">int</span>(input())
+is_prime = n &gt;= <span class="n">2</span>        <span class="c"># 0, 1은 소수가 아님</span>
+i = <span class="n">2</span>
+<span class="k">while</span> i * i &lt;= n:          <span class="c"># 실수 √ 대신 정수 곱셈</span>
+    <span class="k">if</span> n % i == <span class="n">0</span>:
+        is_prime = <span class="k">False</span>
+        <span class="k">break</span>
+    i += <span class="n">1</span>
+print(<span class="s">"소수"</span> <span class="k">if</span> is_prime <span class="k">else</span> <span class="s">"소수 아님"</span>)</pre>
+   </div>
+   <div>
+    <div class="cmp">
+     <div><h3>2부터 n−1까지</h3><span class="big">≈ 1,000,000</span><br>n = 1,000,003일 때 나눗셈 횟수</div>
+     <div class="good"><h3>i × i ≤ n까지</h3><span class="big">≈ 1,000</span><br>같은 n에서 1000배 빠름</div>
+    </div>
+    <div class="call tip"><strong>3차시와 연결</strong><code>n ** 0.5</code>는 float라 큰 수에서 오차가 생길 수 있어요. <code>i * i &lt;= n</code>은 정수만 써서 정확해요.</div>
+    <div class="call"><strong>더 빠른 방법 예고</strong>1부터 n까지의 소수를 한꺼번에 구할 때는 '에라토스테네스의 체'가 빨라요. 12차시 리스트를 배운 뒤 만들어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 for-else -->
+<section class="slide" aria-label="for-else">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>소수</div>
+  <h2>파이썬만의 <code>for … else</code>: break 없이 끝났을 때</h2>
+  <div class="grid2">
+<pre class="code">n = <span class="n">97</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">2</span>, n):
+    <span class="k">if</span> i * i &gt; n:
+        print(<span class="s">"소수"</span>)        <span class="c"># 여기까지 왔으면 소수</span>
+        <span class="k">break</span>
+    <span class="k">if</span> n % i == <span class="n">0</span>:
+        print(<span class="s">"소수 아님"</span>)
+        <span class="k">break</span>
+<span class="k">else</span>:                       <span class="c"># break 없이 끝나면 실행</span>
+    print(<span class="s">"소수"</span>)            <span class="c"># n = 2일 때 (n은 2 이상)</span></pre>
+   <div>
+    <div class="call"><strong>else의 뜻</strong>if의 else가 아니라 <strong>for에 붙은 else</strong>예요. 들여쓰기가 for와 같아요. 반복이 break로 끊기지 않고 끝까지 돌았을 때만 실행돼요. while에도 붙일 수 있어요.</div>
+    <div class="call tip"><strong>쓸까, 말까?</strong><code>is_prime</code> 같은 표시 변수(깃발)를 쓰는 방법이 다른 언어에서도 통해서 더 많이 써요. for-else는 읽을 줄 알면 충분해요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 호제법 실행 -->
+<section class="slide" aria-label="예시 프로그래밍: 유클리드 호제법">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>유클리드 호제법: (a, b) → (b, a % b)를 b가 0이 될 때까지</h2>
+  <p>a와 b의 최대공약수는 b와 (a를 b로 나눈 나머지)의 최대공약수와 같아요. 나머지가 0이 되면 남은 a가 답이에요.</p>
+  <div id="run2"></div>
+  <div class="call tip"><strong>5차시와 연결</strong><code>a, b = b, a % b</code>는 오른쪽을 먼저 다 계산한 뒤 한꺼번에 넣어요. 임시 변수 없이 값을 바꾸는 파이썬 방식이에요.</div>
+ </div>
+</section>
+
+<!-- 10 gcd·lcm -->
+<section class="slide" aria-label="최대공약수와 최소공배수">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>최대공약수</div>
+  <h2>최대공약수를 알면 최소공배수는 한 줄</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">a, b = map(<span class="f">int</span>, input().split())   <span class="c"># 24 18</span>
+x, y = a, b                         <span class="c"># 원래 값 보관</span>
+<span class="k">while</span> y:                             <span class="c"># y != 0 과 같아요</span>
+    x, y = y, x % y
+g = x
+l = a * b // g
+print(g)       <span class="c"># 6</span>
+print(l)       <span class="c"># 72</span></pre>
+    <div class="call"><strong>a × b = 최대공약수 × 최소공배수</strong>24 × 18 = 432 = 6 × 72. 그래서 <code>a * b // g</code>예요. 나누기는 정수 나눗셈 <code>//</code>로 해야 int가 나와요.</div>
+   </div>
+   <div>
+    <div class="cmp">
+     <div><h3>하나씩 나눠 보기</h3>min(a, b)부터 1까지 내려가며 둘 다 나누어떨어지는 수 찾기 · 최대 min(a, b)번</div>
+     <div class="good"><h3>호제법</h3>나머지가 매번 크게 줄어 1억 단위 수도 수십 번이면 끝</div>
+    </div>
+    <div class="call tip"><strong>표준 라이브러리</strong><code>import math</code> 후 <code>math.gcd(24, 18)</code>, <code>math.lcm(24, 18)</code>도 있어요. 원리를 알고 쓰는 것과 모르고 쓰는 것은 달라요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 손으로 채우기 ② 호제법 -->
+<section class="slide" aria-label="손으로 채우기: 호제법 추적표">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>호제법 추적표</div>
+  <h2>a = 252, b = 105의 최대공약수와 최소공배수</h2>
+  <div class="grid2">
+   <div class="scroll">
+    <table>
+     <thead><tr><th>회차</th><th>새 a</th><th>새 b (= a % b)</th></tr></thead>
+     <tbody>
+      <tr><td>시작</td><td>252</td><td>105</td></tr>
+      <tr><td>1</td><td><input class="fill" data-a="105" aria-label="1회차 a"></td><td><input class="fill" data-a="42" aria-label="1회차 b"></td></tr>
+      <tr><td>2</td><td><input class="fill" data-a="42" aria-label="2회차 a"></td><td><input class="fill" data-a="21" aria-label="2회차 b"></td></tr>
+      <tr><td>3</td><td><input class="fill" data-a="21" aria-label="3회차 a"></td><td><input class="fill" data-a="0" aria-label="3회차 b"></td></tr>
+      <tr><td>최대공약수</td><td colspan="2"><input class="fill" data-a="21" aria-label="최대공약수"></td></tr>
+      <tr><td>최소공배수</td><td colspan="2"><input class="fill" data-a="1260" aria-label="최소공배수"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="call"><strong>힌트</strong>252 = 105 × 2 + 42. 새 a는 이전 b, 새 b는 나머지예요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>최소공배수 = 252 × 105 ÷ 21 = 1260. 확인: 252 = 21 × 12, 105 = 21 × 5, 12와 5는 서로소라서 21 × 12 × 5 = 1260이에요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 최댓값 갱신 -->
+<section class="slide" aria-label="최댓값 갱신 패턴">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>반복 응용 패턴</div>
+  <h2>하나씩 보면서 가장 큰 값 기억하기</h2>
+  <div class="grid2">
+<pre class="code"><span class="c"># 첫 줄 n, 다음 줄 n개의 정수 (백준 10818 모양)</span>
+n = <span class="f">int</span>(input())
+big = <span class="k">None</span>
+small = <span class="k">None</span>
+<span class="k">for</span> x <span class="k">in</span> map(<span class="f">int</span>, input().split()):
+    <span class="k">if</span> big <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> x &gt; big:
+        big = x
+    <span class="k">if</span> small <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> x &lt; small:
+        small = x
+print(small, big)</pre>
+   <div>
+    <div class="call"><strong>처음 값을 무엇으로?</strong><code>big = 0</code>으로 시작하면 입력이 모두 음수일 때 틀려요. 처음 본 값으로 시작하거나 <code>None</code>으로 '아직 없음'을 표시해요.</div>
+    <div class="call tip"><strong>12차시 예고</strong><code>max()</code>, <code>min()</code> 함수가 바로 이 일을 해요. 리스트를 배우면 직접 구현한 것과 비교해 봐요.</div>
+    <div class="call"><strong>map도 for로 돈다</strong><code>map(int, input().split())</code>은 정수를 하나씩 내놓아서 for에 바로 쓸 수 있어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 손으로 채우기 ③ -->
+<section class="slide" aria-label="손으로 채우기: 소수 판별 빈칸">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>빈칸 코드 완성</div>
+  <h2>1부터 N까지 소수의 개수 (백준 1978 응용)</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">n = <span class="f">int</span>(input())
+count = <span class="n">0</span>
+<span class="k">for</span> x <span class="k">in</span> <span class="f">range</span>(<span class="n">2</span>, n + <span class="n">1</span>):
+    is_prime = <span class="k">True</span>
+    i = <span class="n">2</span>
+    <span class="k">while</span> i * i <input class="blank narrow fill" data-a="<=" aria-label="빈칸 1"> x:
+        <span class="k">if</span> x <input class="blank narrow fill" data-a="%" aria-label="빈칸 2"> i == <span class="n">0</span>:
+            is_prime = <input class="blank fill" data-a="False" data-exact="1" aria-label="빈칸 3">
+            <input class="blank fill" data-a="break" aria-label="빈칸 4">
+        i += <span class="n">1</span>
+    <span class="k">if</span> is_prime:
+        count += <span class="n">1</span>
+print(count)</pre>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="box"><h3>예</h3><p class="mono">입력 10 → 출력 4 (2, 3, 5, 7)<br>입력 100 → 출력 25</p></div>
+    <div class="call warn"><strong>대문자 주의</strong><code>False</code>는 첫 글자가 대문자예요. <code>false</code>는 NameError가 나요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>바깥 for는 검사할 수, 안쪽 while은 나눠 볼 수예요. break는 안쪽 while만 끝내고 바깥 for는 다음 x로 넘어가요. 5번째 줄에서 i를 매번 2로 다시 시작하는 것도 중요해요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 O/X 소수 -->
+<section class="slide" aria-label="소수일까">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>소수</div>
+  <h2>소수일까?</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>소수면 한 번 눌러 O, 아니면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>√n까지만</strong>121이면 11까지, 97이면 9까지만 나눠 보면 돼요. 2, 3, 5, 7로 먼저 나눠 보세요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p>1은 소수가 아니에요(약속). 51 = 3 × 17, 91 = 7 × 13, 121 = 11 × 11은 언뜻 소수처럼 보이는 합성수예요. 2는 유일한 짝수 소수예요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 백준 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">시간 초과가 나면 √n까지만 보는지, 찾은 뒤에 break하는지 확인하세요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 16 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>break · continue</h3>break: 가장 안쪽 반복 끝<br>continue: 이번 회차만 건너뜀</div>
+   <div><h3>while True</h3>끝 신호가 오면 break<br>for-else: break 없이 끝나면 실행</div>
+   <div><h3>소수</h3><code>i * i &lt;= n</code>까지 나눠 보기<br>나누어떨어지면 break</div>
+   <div><h3>최대공약수</h3><code>a, b = b, a % b</code><br>최소공배수 = a × b // g</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 11차시 문자열 심화</strong>4단원 자료 구조를 시작해요. 슬라이싱과 문자열 메서드를 배우고, 반복과 ord/chr로 시저 암호를 만들어요.</div>
+  <div class="call tip"><strong>과제</strong>백준 1929(소수 구하기)를 시간 안에 통과하기. 3단원 반복 문제 중 못 푼 것 하나 다시 풀기.</div>
+ </div>
+</section>
+
+<!-- 17 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 6장: 소수 판별 (15) */
+{
+  const n = 15, steps = [[0, `n = ${n}`, null], [1, `n = ${n}\nis_prime = True`, null]];
+  for (let i = 2; i < n; i++) {
+    steps.push([2, `n = ${n}\nis_prime = True\ni = ${i}`, null]);
+    steps.push([3, `n = ${n}\ni = ${i}\n${n} % ${i} = ${n % i} → ${n % i === 0}`, null]);
+    if (n % i === 0) {
+      steps.push([4, `n = ${n}\nis_prime = False\ni = ${i}`, null]);
+      steps.push([5, `break → ${i + 1} ~ ${n - 1}은 검사하지 않음`, null]);
+      break;
+    }
+  }
+  steps.push([6, null, 'False']);
+  PY.runner('#run1', { code: ['n = int(input())','is_prime = True','for i in range(2, n):','    if n % i == 0:','        is_prime = False','        break','print(is_prime)'], input: '15', steps, speed: 900 });
+}
+
+/* 9장: 유클리드 호제법 (48, 18) */
+{
+  let a = 48, b = 18;
+  const steps = [[0, `a = ${a}\nb = ${b}`, null]];
+  while (b > 0) {
+    steps.push([1, `a = ${a}\nb = ${b}\n${b} > 0 → True`, null]);
+    const r = a % b;
+    steps.push([2, `${a} % ${b} = ${r}\na = ${b}\nb = ${r}`, null]);
+    a = b; b = r;
+  }
+  steps.push([1, `a = ${a}\nb = 0\n0 > 0 → False`, null]);
+  steps.push([3, null, String(a)]);
+  PY.runner('#run2', { code: ['a, b = map(int, input().split())','while b > 0:','    a, b = b, a % b','print(a)'], input: '48 18', steps, speed: 1000 });
+}
+
+/* 14장: 소수면 O (1), 아니면 X (0) */
+PY.chips('#chips', [['1',0],['2',1],['9',0],['17',1],['51',0],['91',0],['97',1],['121',0]]);
+
+/* 15장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[10952,'A+B - 5','while True + break'],[1978,'소수 찾기','√n까지 나눠 보기'],[2609,'최대공약수와 최소공배수','호제법'],[10818,'최소, 최대','하나씩 보며 갱신']]],
+ ['응용','var(--org)',[[1934,'최소공배수','T번 반복 + 호제법'],[2581,'소수','합과 최솟값 함께'],[11653,'소인수분해','나누어떨어지는 동안 계속 나누기'],[9506,'약수들의 합','-1이면 break']]],
+ ['도전','var(--pur)',[[1929,'소수 구하기','√n 검사로 시간 안에'],[4948,'베르트랑 공준','0이면 break · 범위 안 소수 세기'],[6588,'골드바흐의 추측','작은 소수부터 짝 찾고 break']]]
+]);
+
+/* 17장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>
