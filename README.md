@@ -13,7 +13,7 @@ python-basic/
 │   ├── common.js       공통 기능 (슬라이드, 채점, 활동, DB 연동)
 │   ├── course.js       18차시 목록
 │   └── config.js       Supabase 연결 설정  ← 직접 채워야 해요
-├── lessons/            차시별 교안 (01 ~ 10 준비됨)
+├── lessons/            차시별 교안 (01 ~ 11 준비됨)
 └── supabase/
     ├── schema.sql        DB 구조와 보안 규칙
     ├── seed.sql          확인 문제 초기 데이터
@@ -23,7 +23,8 @@ python-basic/
     ├── 005_quiz07.sql    7차시 확인 문제
     ├── 006_quiz08.sql    8차시 확인 문제
     ├── 007_quiz09.sql    9차시 확인 문제
-    └── 008_quiz10.sql    10차시 확인 문제
+    ├── 008_quiz10.sql    10차시 확인 문제
+    └── 009_quiz11.sql    11차시 확인 문제
 ```
 
 `config.js`가 비어 있어도 교안은 그대로 열려요. 이때는 로그인, 기록 저장, 확인 문제만 빠져요.
