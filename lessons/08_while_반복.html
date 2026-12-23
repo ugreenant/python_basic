@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8차시 while 반복</title>
+<meta name="claude:search" content="파이썬 기초 8차시 'while 반복' 수업용 슬라이드 덱입니다. 조건이 참인 동안 반복하는 while의 구조, 초기값·조건·변화의 세 요소, 누적합, 10진수를 2진수와 B진법으로 바꾸기, 자릿수 다루기, 입력 끝 조건과 무한 반복을 다룹니다. 반복 회차가 보이는 실행 따라가기, 손으로 채우는 추적표, 백준 반복 문제와 로그인 후 제출하는 확인 문제가 이어집니다.">
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+.fc{display:grid;gap:8px;justify-items:center;margin:10px 0}
+.fc .nd{border:2px solid var(--line);border-radius:12px;padding:8px 16px;background:var(--bg);font:600 16px "JetBrains Mono",monospace;text-align:center;min-width:11em}
+.fc .dd{border-color:var(--pur);background:color-mix(in srgb,var(--pur) 10%,var(--bg));border-radius:999px}
+.fc .loop{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;width:100%}
+.fc .back{writing-mode:vertical-rl;color:var(--grn);font-weight:700;font-size:14px;border-left:3px solid var(--grn);padding:0 4px;align-self:stretch;text-align:center}
+.fc .tt{color:var(--grn);font-weight:700}.fc .ff{color:var(--org);font-weight:700}
+.fc .a{font-size:18px;color:var(--mute);line-height:1}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.three div{background:var(--card);border-radius:14px;padding:12px 16px;border-top:5px solid var(--pur)}
+.three div:nth-child(2){border-top-color:var(--grn)}.three div:nth-child(3){border-top-color:var(--org)}
+.three code{font-size:16px}
+</style>
+</head>
+<body class="lesson" data-root="../" data-lesson="08">
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" aria-label="표지">
+ <div class="in cover">
+  <div>
+   <div class="kick">파이썬 기초 · 3단원 제어 구조</div>
+   <h1>8차시<br>while 반복</h1>
+   <p class="sub">조건이 참인 동안 계속: 2차시에 손으로 했던 진법 변환을 코드로 완성하기</p>
+   <div class="row"><span class="badge">60분</span><span class="badge">손으로 채우기 3개</span><span class="badge">백준 10문제</span></div>
+   <p class="muted" style="font-size:14px">← → 키나 화면 아래 버튼, 좌우로 밀어서 넘겨요</p>
+  </div>
+  <div class="flow" aria-label="13을 2로 계속 나누어 2진수를 만드는 흐름">
+   <div><div class="lab">입력</div><div class="term">13</div></div>
+   <div class="arrow">↓ while n &gt; 0: 나머지를 앞에 붙이고 n //= 2</div>
+   <div><div class="lab">반복할 때마다 쌓이는 비트</div><div class="term">"1" → "01" → "101" → "1101"</div></div>
+   <div class="arrow">↓ n이 0이 되면 멈춤</div>
+   <div><div class="lab">출력</div><div class="term">1101</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 학습목표 -->
+<section class="slide" aria-label="학습목표와 구성">
+ <div class="in">
+  <div class="kick">시작하기</div>
+  <h2>학습목표와 수업 구성</h2>
+  <div class="grid2">
+   <div class="box">
+    <h3>오늘이 끝나면 할 수 있어요</h3>
+    <ol class="goals">
+     <li><code>while</code>의 구조와 반복이 끝나는 조건을 설명할 수 있다.</li>
+     <li>초기값 · 조건 · 변화를 갖춰 원하는 횟수만큼 반복할 수 있다.</li>
+     <li>반복하며 변수 값을 추적표로 정리할 수 있다.</li>
+     <li>누적합, 자릿수 다루기, 진법 변환을 while로 구현할 수 있다.</li>
+     <li>무한 반복을 찾아 고칠 수 있다.</li>
+    </ol>
+   </div>
+   <div class="box">
+    <h3>60분 흐름</h3>
+    <div class="plan">
+     <div><span>도입</span><i style="width:16%;background:var(--mute)">5분</i></div>
+     <div><span>개념</span><i style="width:66%">20분 · 구조·누적·진법·자릿수</i></div>
+     <div><span>예제·실습</span><i style="width:50%;background:var(--grn)">15분 · 추적표·빈칸</i></div>
+     <div><span>백준</span><i style="width:50%;background:var(--org)">15분</i></div>
+     <div><span>정리</span><i style="width:16%;background:var(--mute)">5분</i></div>
+    </div>
+    <div class="call tip"><strong>이전 차시와 연결</strong>7차시 if는 조건이 참이면 <strong>한 번</strong> 실행했어요. while은 조건이 참인 <strong>동안 계속</strong> 실행해요. 6차시의 <code>//</code>, <code>%</code>, <code>+=</code>도 모두 다시 나와요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 while 구조 -->
+<section class="slide" aria-label="while 문의 구조">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>while</div>
+  <h2><code>while</code>: 조건이 참인 동안 블록을 반복한다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">i = <span class="n">1</span>                 <span class="c"># ① 시작 값</span>
+<span class="k">while</span> i &lt;= <span class="n">5</span>:         <span class="c"># ② 조건 (매번 다시 검사)</span>
+    print(i)
+    i += <span class="n">1</span>            <span class="c"># ③ 변화 (조건에 가까워짐)</span>
+print(<span class="s">"끝"</span>)</pre>
+<pre class="term">1
+2
+3
+4
+5
+끝</pre>
+   </div>
+   <div>
+    <div class="fc" aria-label="while 흐름도">
+     <div class="nd">i = 1</div><div class="a">↓</div>
+     <div class="loop">
+      <div class="back">다시 조건으로</div>
+      <div style="display:grid;gap:8px;justify-items:center">
+       <div class="nd dd">i &lt;= 5 ?</div>
+       <span class="tt">True ↓</span>
+       <div class="nd">print(i)<br>i += 1</div>
+      </div>
+     </div>
+     <span class="ff">False ↓ (i = 6)</span>
+     <div class="nd">print("끝")</div>
+    </div>
+    <div class="call"><strong>if와 같은 모양, 다른 동작</strong>콜론과 4칸 들여쓰기는 if와 같아요. 다른 점은 블록 끝에서 <strong>조건으로 되돌아간다</strong>는 것이에요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 실행 따라가기: 누적합 -->
+<section class="slide" aria-label="예시 프로그래밍: 1부터 5까지 더하기">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>1부터 5까지 더하기: 반복이 도는 모습 보기</h2>
+  <p>3~5번 줄이 다섯 번 되풀이돼요. 여섯 번째로 조건을 검사할 때 거짓이 되어 6번 줄로 빠져나가요.</p>
+  <div id="run1"></div>
+  <div class="call"><strong>짝과 함께 30초</strong>4번 줄과 5번 줄의 순서를 바꾸면 total은 얼마가 될까요? 1부터 5까지의 합과 비교해 보세요.</div>
+ </div>
+</section>
+
+<!-- 5 세 요소 -->
+<section class="slide" aria-label="반복의 세 요소">
+ <div class="in">
+  <div class="kick"><b>Part 1</b>while</div>
+  <h2>반복의 세 요소: 시작 · 조건 · 변화</h2>
+  <div class="three">
+   <div><h3>① 시작 값</h3><code>i = 1</code><br>반복 전에 변수를 준비해요. 빠뜨리면 NameError.</div>
+   <div><h3>② 조건</h3><code>while i &lt;= 5:</code><br>언제까지 반복할지. 경계값 <code>&lt;</code>와 <code>&lt;=</code>에 주의.</div>
+   <div><h3>③ 변화</h3><code>i += 1</code><br>조건이 언젠가 거짓이 되도록 바꿔요. 빠뜨리면 무한 반복.</div>
+  </div>
+  <div class="grid2">
+<pre class="code">i = <span class="n">1</span>
+<span class="k">while</span> i &lt;= <span class="n">5</span>:
+    print(i)
+    <span class="c"># i += 1 을 빠뜨림 → 1이 끝없이 출력</span></pre>
+   <div class="call warn"><strong>무한 반복을 멈추는 법</strong>셸이나 터미널에서는 <strong>Ctrl + C</strong>를 눌러요. 백준에 내면 '시간 초과'가 나요. 조건에 쓴 변수가 블록 안에서 바뀌는지 먼저 확인하세요.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 손으로 채우기 ① 추적표 -->
+<section class="slide" aria-label="손으로 채우기: 반복 추적표">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ①</b>반복 추적표</div>
+  <h2>블록을 한 번 실행할 때마다 i와 s를 적어 보세요</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">i = <span class="n">1</span>
+s = <span class="n">0</span>
+<span class="k">while</span> i &lt;= <span class="n">4</span>:
+    s += i * i
+    i += <span class="n">1</span>
+print(s)</pre>
+    <div class="call"><strong>무엇을 계산하는 코드일까?</strong>s에 더해지는 값을 차례로 적어 보면 보여요.</div>
+   </div>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>회차</th><th>블록 끝의 s</th><th>블록 끝의 i</th></tr></thead>
+     <tbody>
+      <tr><td>1</td><td><input class="fill" data-a="1" aria-label="1회차 s"></td><td><input class="fill" data-a="2" aria-label="1회차 i"></td></tr>
+      <tr><td>2</td><td><input class="fill" data-a="5" aria-label="2회차 s"></td><td><input class="fill" data-a="3" aria-label="2회차 i"></td></tr>
+      <tr><td>3</td><td><input class="fill" data-a="14" aria-label="3회차 s"></td><td><input class="fill" data-a="4" aria-label="3회차 i"></td></tr>
+      <tr><td>4</td><td><input class="fill" data-a="30" aria-label="4회차 s"></td><td><input class="fill" data-a="5" aria-label="4회차 i"></td></tr>
+      <tr><td>출력</td><td colspan="2"><input class="fill" data-a="30" aria-label="출력"></td></tr>
+     </tbody>
+    </table>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+  </div>
+  <details class="box"><summary>채점 후 펼쳐 보기</summary><p>1² + 2² + 3² + 4² = 30, 제곱의 합이에요. 5회차에는 i = 5라서 <code>5 &lt;= 4</code>가 거짓이 되어 멈춰요. 블록은 4번, 조건 검사는 5번 일어났어요.</p></details>
+ </div>
+</section>
+
+<!-- 7 누적 패턴 -->
+<section class="slide" aria-label="누적 패턴">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>자주 쓰는 모양</div>
+  <h2>누적 패턴: 합 · 곱 · 개수</h2>
+  <div class="grid2">
+<pre class="code"><span class="c"># 합: 0에서 시작</span>
+total = <span class="n">0</span>
+i = <span class="n">1</span>
+<span class="k">while</span> i &lt;= n:
+    total += i
+    i += <span class="n">1</span>
+
+<span class="c"># 곱 (팩토리얼): 1에서 시작</span>
+fact = <span class="n">1</span>
+i = <span class="n">1</span>
+<span class="k">while</span> i &lt;= n:
+    fact *= i
+    i += <span class="n">1</span>
+
+<span class="c"># 개수 세기: 조건이 맞을 때만 +1</span>
+count = <span class="n">0</span>
+i = <span class="n">1</span>
+<span class="k">while</span> i &lt;= n:
+    <span class="k">if</span> n % i == <span class="n">0</span>:     <span class="c"># 약수라면</span>
+        count += <span class="n">1</span>
+    i += <span class="n">1</span></pre>
+   <div>
+    <div class="call"><strong>시작 값이 중요하다</strong>합은 0, 곱은 1에서 시작해요. 곱을 0에서 시작하면 무엇을 곱해도 0이에요.</div>
+    <div class="call tip"><strong>while 안에 if</strong>7차시의 if를 반복 안에 넣으면 '조건에 맞는 것만' 셀 수 있어요. 약수의 개수가 2개면 소수예요. 10차시에 더 빠르게 만들어요.</div>
+    <div class="call"><strong>3차시와 연결</strong><code>fact</code>는 n이 커지면 금방 엄청나게 커져요. 20!은 약 2.4 × 10<sup>18</sup>이지만 파이썬 int라서 오버플로가 없어요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 진법 변환 실행 -->
+<section class="slide" aria-label="예시 프로그래밍: 10진수를 2진수로">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>2차시 완성</div>
+  <h2>10진수 → 2진수: 나머지를 앞에 붙이며 반복</h2>
+  <p>2차시에는 나머지를 아래에서 위로 읽었어요. 코드에서는 새 나머지를 <strong>앞에</strong> 붙이면 순서가 저절로 맞아요.</p>
+  <div id="run2"></div>
+  <div class="call tip"><strong>2를 b로 바꾸면</strong><code>n % b</code>와 <code>n //= b</code>로 바꾸면 어떤 진법이든 돼요. 10 이상의 숫자는 <code>"0123456789ABCDEF…"[n % b]</code>처럼 글자로 바꿔요. 손으로 채우기 ③에서 완성해요.</div>
+ </div>
+</section>
+
+<!-- 9 자릿수 -->
+<section class="slide" aria-label="자릿수 다루기">
+ <div class="in">
+  <div class="kick"><b>Part 2</b>자주 쓰는 모양</div>
+  <h2>자릿수 다루기: <code>% 10</code>으로 꺼내고 <code>// 10</code>으로 버린다</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">n = <span class="n">1234</span>
+s = <span class="n">0</span>          <span class="c"># 자릿수의 합</span>
+r = <span class="n">0</span>          <span class="c"># 거꾸로 만든 수</span>
+<span class="k">while</span> n &gt; <span class="n">0</span>:
+    d = n % <span class="n">10</span>        <span class="c"># 맨 끝 자리</span>
+    s += d
+    r = r * <span class="n">10</span> + d
+    n //= <span class="n">10</span>          <span class="c"># 맨 끝 자리 버리기</span>
+print(s, r)      <span class="c"># 10 4321</span></pre>
+   </div>
+   <div class="stepper">
+    <div class="stage">
+     <div class="step"><div class="op">1회차 n = 1234</div>d = 4 · s = 4 · r = 4 · n → 123</div>
+     <div class="step"><div class="op">2회차 n = 123</div>d = 3 · s = 7 · r = 43 · n → 12</div>
+     <div class="step"><div class="op">3회차 n = 12</div>d = 2 · s = 9 · r = 432 · n → 1</div>
+     <div class="step"><div class="op">4회차 n = 1</div>d = 1 · s = 10 · r = 4321 · n → 0</div>
+     <div class="step"><div class="op">n &gt; 0 → False</div>반복 끝 · 출력 <code class="mono">10 4321</code></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 손으로 채우기 ② -->
+<section class="slide" aria-label="손으로 채우기: 반복 결과 예측">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ②</b>반복 결과 예측</div>
+  <h2>반복이 끝난 뒤 출력되는 값은?</h2>
+  <p class="muted">머릿속으로만 하기 어려우면 종이에 추적표를 그려 보세요.</p>
+  <div class="scroll">
+   <table>
+    <thead><tr><th>코드</th><th>출력</th></tr></thead>
+    <tbody>
+     <tr><td><code>n = 10; c = 0</code><br><code>while n &gt; 0: n //= 2; c += 1</code><br><code>print(c)</code></td><td><input class="fill" data-a="4" aria-label="1번"></td></tr>
+     <tr><td><code>x = 1</code><br><code>while x &lt; 100: x *= 3</code><br><code>print(x)</code></td><td><input class="fill" data-a="243" aria-label="2번"></td></tr>
+     <tr><td><code>i = 10</code><br><code>while i &gt; 0: i -= 3</code><br><code>print(i)</code></td><td><input class="fill" data-a="-2" aria-label="3번"></td></tr>
+     <tr><td><code>i = 0</code><br><code>while i &lt; 5: i += 2</code><br><code>print(i)</code></td><td><input class="fill" data-a="6" aria-label="4번"></td></tr>
+     <tr><td><code>n = 507; s = 0</code><br><code>while n: s += n % 10; n //= 10</code><br><code>print(s)</code></td><td><input class="fill" data-a="12" aria-label="5번"></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+  <p class="small muted">블록이 한 줄이면 콜론 뒤에 이어 쓸 수 있고, 세미콜론 <code>;</code>으로 여러 문장을 한 줄에 쓸 수 있어요. 실제 코드에서는 줄을 나눠 쓰는 것이 읽기 좋아요.</p>
+ </div>
+</section>
+
+<!-- 11 입력 끝 조건 -->
+<section class="slide" aria-label="언제 끝날지 모르는 반복">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>끝내는 방법</div>
+  <h2>몇 번 반복할지 모를 때: 끝 신호까지</h2>
+  <div class="grid2">
+   <div>
+    <h3>'0 0'이 들어오면 끝 (백준 10952)</h3>
+<pre class="code">a, b = map(<span class="f">int</span>, input().split())
+<span class="k">while</span> <span class="k">not</span> (a == <span class="n">0</span> <span class="k">and</span> b == <span class="n">0</span>):
+    print(a + b)
+    a, b = map(<span class="f">int</span>, input().split())</pre>
+    <h3>T번 반복 (백준 10950)</h3>
+<pre class="code">t = <span class="f">int</span>(input())
+<span class="k">while</span> t &gt; <span class="n">0</span>:
+    a, b = map(<span class="f">int</span>, input().split())
+    print(a + b)
+    t -= <span class="n">1</span></pre>
+   </div>
+   <div>
+    <div class="call"><strong>읽고 → 검사하고 → 처리하고 → 또 읽기</strong>끝 신호를 쓰는 문제는 반복 전에 한 번 읽고, 블록의 마지막에서 다음 값을 읽어요. 그래야 끝 신호 '0 0'은 처리하지 않아요.</div>
+    <div class="call tip"><strong>더 짧게: while True와 break</strong><code>while True:</code>로 무조건 반복하다가 끝 신호에서 <code>break</code>로 빠져나올 수도 있어요. 10차시에 자세히 배워요.</div>
+    <div class="call"><strong>T번 반복은 for가 더 편해요</strong>횟수가 정해진 반복은 9차시 <code>for _ in range(t):</code>가 더 짧아요. 오늘은 while로 원리를 익혀요.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 콜라츠 -->
+<section class="slide" aria-label="예시 프로그래밍: 콜라츠 추측">
+ <div class="in">
+  <div class="kick"><b>예시 프로그래밍</b>실행 따라가기</div>
+  <h2>콜라츠 추측: 언제 끝날지 아무도 증명하지 못한 반복</h2>
+  <p>짝수면 2로 나누고, 홀수면 3을 곱해 1을 더해요. 지금까지 시험한 모든 수가 결국 1에 도착했지만, 모든 수가 그런지는 아직 아무도 증명하지 못했어요.</p>
+  <div id="run3"></div>
+  <div class="call"><strong>해 보기</strong>27을 넣으면 1에 도착할 때까지 111번 반복해요. 과제로 반복 횟수를 세는 코드를 만들어 확인해 보세요.</div>
+ </div>
+</section>
+
+<!-- 13 손으로 채우기 ③ 빈칸: B진법 -->
+<section class="slide" aria-label="손으로 채우기: B진법 변환 코드">
+ <div class="in">
+  <div class="kick"><b>손으로 채우기 ③</b>빈칸 코드 완성</div>
+  <h2>10진수 N을 B진법으로 바꾸기 (백준 11005)</h2>
+  <div class="grid2">
+   <div>
+<pre class="code">n, b = map(<span class="f">int</span>, input().split())
+digits = <span class="s">"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"</span>
+ans = <span class="s">""</span>
+<span class="k">while</span> n <input class="blank narrow fill" data-a=">|!=" aria-label="빈칸 1"> <span class="n">0</span>:
+    ans = digits[n <input class="blank narrow fill" data-a="%" aria-label="빈칸 2"> b] <input class="blank narrow fill" data-a="+" aria-label="빈칸 3"> ans
+    n <input class="blank fill" data-a="//=" aria-label="빈칸 4"> b
+print(ans)</pre>
+    <div class="row"><button class="btn chk">채점하기</button><button class="btn ghost rst">지우기</button><span class="msg" aria-live="polite"></span></div>
+   </div>
+   <div>
+    <div class="box"><h3>예</h3><p class="mono">입력 60466175 36 → 출력 ZZZZZ<br>입력 255 16 → 출력 FF</p></div>
+    <div class="call tip"><strong>2차시의 약속을 지켰어요</strong>2차시에 '10진수 → B진법은 8차시 while로 구현한다'고 했던 문제예요. 2745(B진법 → 10진수)와 짝을 이뤄요.</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary><p><code>digits[n % b]</code>는 4차시의 문자열 인덱스예요. 나머지가 10이면 'A', 35면 'Z'를 꺼내요.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 끝날까 O/X -->
+<section class="slide" aria-label="이 반복은 끝날까">
+ <div class="in">
+  <div class="kick"><b>Part 3</b>끝내는 방법</div>
+  <h2>이 반복은 끝날까?</h2>
+  <div class="grid2">
+   <div>
+    <p><strong>언젠가 끝나면 한 번 눌러 O, 영원히 돌면 두 번 눌러 X</strong>로 표시하세요.</p>
+    <div id="chips"></div>
+   </div>
+   <div>
+    <div class="call"><strong>점검 방법</strong>① 조건에 쓴 변수가 블록 안에서 바뀌는가? ② 바뀌는 방향이 조건을 거짓으로 만드는 쪽인가? ③ <code>!=</code>를 쓴 조건은 그 값을 정확히 지나가는가?</div>
+    <details class="box"><summary>채점 후 펼쳐 보기</summary>
+     <p><code>i != 10</code>에 2씩 더하는 반복은 i가 홀수라 10을 건너뛰어요. 이런 조건은 <code>i &lt; 10</code>으로 쓰는 것이 안전해요. <code>while False:</code>는 한 번도 실행하지 않고 바로 끝나요.</p>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 백준 문제 -->
+<section class="slide" aria-label="백준 연습 문제">
+ <div class="in">
+  <div class="kick"><b>Part 4</b>온라인 저지</div>
+  <h2>백준에서 바로 풀어 보기</h2>
+  <p class="muted">오늘은 for를 쓰지 말고 while로만 풀어 보세요. 시간 초과가 나면 반복이 끝나는지부터 확인해요.</p>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<!-- 16 정리 -->
+<section class="slide" aria-label="오늘의 배움 정리">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>오늘의 배움 정리하기</h2>
+  <div class="sum">
+   <div><h3>구조</h3><code>while 조건:</code> + 들여쓰기<br>블록 끝에서 조건으로 돌아감</div>
+   <div><h3>세 요소</h3>시작 값 · 조건 · 변화<br>변화가 없으면 무한 반복</div>
+   <div><h3>누적</h3>합은 0, 곱은 1에서 시작<br>개수는 if와 함께</div>
+   <div><h3>자릿수 · 진법</h3><code>n % b</code>로 꺼내고 <code>n //= b</code><br>앞에 붙이면 순서가 맞음</div>
+  </div>
+  <div class="call"><strong>다음 차시 예고 · 9차시 for 반복</strong>횟수가 정해진 반복은 <code>for</code>와 <code>range</code>로 더 짧게 써요. 반복 안에 반복을 넣어 별 찍기 패턴도 만들어요.</div>
+  <div class="call tip"><strong>과제</strong>콜라츠 추측에서 27이 1에 도착할 때까지의 반복 횟수를 세는 코드 만들기. 백준 '응용' 2문제 이상 맞히기.</div>
+ </div>
+</section>
+
+<!-- 17 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+ <div class="in">
+  <div class="kick">마무리</div>
+  <h2>확인 문제</h2>
+  <div id="quiz"></div>
+ </div>
+</section>
+
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+{
+/* 4장: 1부터 5까지 더하기 (반복 단계를 계산해서 만들어요) */
+{
+  const steps = [[0, 'total = 0', null], [1, 'total = 0\ni = 1', null]];
+  let total = 0, i = 1;
+  while (i <= 5) {
+    steps.push([2, `total = ${total}\ni = ${i}\n${i} <= 5 → True`, null]);
+    total += i; steps.push([3, `total = ${total}\ni = ${i}`, null]);
+    i += 1; steps.push([4, `total = ${total}\ni = ${i}`, null]);
+  }
+  steps.push([2, `total = ${total}\ni = ${i}\n${i} <= 5 → False`, null]);
+  steps.push([5, null, String(total)]);
+  PY.runner('#run1', { code: ['total = 0','i = 1','while i <= 5:','    total += i','    i += 1','print(total)'], steps, speed: 700 });
+}
+
+/* 8장: 13을 2진수로 */
+{
+  const steps = [[0, 'n = 13', null], [1, 'n = 13\nbits = ""', null]];
+  let n = 13, bits = '';
+  while (n > 0) {
+    steps.push([2, `n = ${n}\nbits = "${bits}"\n${n} > 0 → True`, null]);
+    bits = String(n % 2) + bits; steps.push([3, `n = ${n}\nbits = "${bits}"   (${n} % 2 = ${n % 2})`, null]);
+    n = Math.floor(n / 2); steps.push([4, `n = ${n}\nbits = "${bits}"`, null]);
+  }
+  steps.push([2, `n = 0\nbits = "${bits}"\n0 > 0 → False`, null]);
+  steps.push([5, null, bits]);
+  PY.runner('#run2', { code: ['n = int(input())','bits = ""','while n > 0:','    bits = str(n % 2) + bits','    n //= 2','print(bits)'], input: '13', steps, speed: 800 });
+}
+
+/* 12장: 콜라츠 추측 */
+{
+  const steps = [[0, 'n = 6', null], [1, null, '6']];
+  let n = 6, k = 0;
+  while (n !== 1) {
+    steps.push([2, `n = ${n}  (반복 ${k} 번)\n${n} != 1 → True`, null]);
+    if (n % 2 === 0) { steps.push([3, `n = ${n} → 짝수`, null]); n = n / 2; steps.push([4, `n = ${n}`, null]); }
+    else { steps.push([3, `n = ${n} → 홀수`, null]); n = 3 * n + 1; steps.push([6, `n = ${n}`, null]); }
+    k++;
+    steps.push([7, `n = ${n}  (반복 ${k} 번)`, String(n)]);
+  }
+  steps.push([2, `n = 1  (반복 ${k} 번)\n1 != 1 → False`, null]);
+  PY.runner('#run3', { code: ['n = int(input())','print(n)','while n != 1:','    if n % 2 == 0:','        n //= 2','    else:','        n = 3 * n + 1','    print(n)'], input: '6', steps, speed: 600 });
+}
+
+/* 14장: 끝나면 O (1), 무한 반복이면 X (0) */
+PY.chips('#chips', [['i=0 · while i<10: i+=1',1],['i=0 · while i<10: print(i)',0],['i=10 · while i!=0: i-=3',0],['n=100 · while n>1: n//=2',1],['x=1 · while x>0: x+=1',0],['while False: print(1)',1],['s="abc" · while s: s=s[1:]',1],['i=1 · while i!=10: i+=2',0]]);
+
+/* 15장: 백준 문제 */
+PY.problems('#probs', [
+ ['기본','var(--grn)',[[2741,'N 찍기','i를 1부터 n까지'],[2742,'기찍 N','n부터 1까지 거꾸로'],[10950,'A+B - 3','t가 0이 될 때까지'],[10952,'A+B - 5','0 0이 들어오면 끝']]],
+ ['응용','var(--org)',[[11005,'진법 변환 2','손으로 채우기 ③ 그대로'],[2501,'약수 구하기','개수를 세다가 K번째에서 출력'],[1110,'더하기 사이클','처음 수로 돌아올 때까지 세기'],[3460,'이진수','% 2로 꺼내며 자리 번호 세기']]],
+ ['도전','var(--pur)',[[2292,'벌집','6, 12, 18 …씩 늘어나는 범위 따라가기'],[1193,'분수찾기','몇 번째 대각선인지 먼저 찾기']]]
+]);
+
+/* 17장: 확인 문제 (DB에서 불러와 서버에서 채점) */
+PY.quiz('#quiz');  /* 문제와 정답은 DB(quiz_items)에 있어요 */
+}
+</script>
+</body>
+</html>
