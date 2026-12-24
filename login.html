@@ -3,13 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>로그인과 내 기록</title>
+<title>로그인과 내 진도</title>
 <meta name="claude:search" content="파이썬 기초 교안 사이트의 로그인, 회원가입, 내 기록 페이지입니다. 학생은 이름과 학번으로 가입하고, 차시별 손으로 채우기와 확인 문제 점수 기록, 백준 아이디를 확인하고 고칠 수 있습니다.">
 <link rel="stylesheet" href="assets/common.css">
+<style>
+.back{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pur);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:22px}
+.back a{color:var(--pur);background:#fff;font-weight:800;text-decoration:none;border-radius:10px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}
+.stat{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+.stat div{background:var(--card);border-radius:12px;padding:10px 16px}
+.stat b{display:block;font:800 24px "JetBrains Mono",monospace;color:var(--pur)}
+.stat small{color:var(--mute)}
+.lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.lc a,.lc div.off{display:grid;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
+.lc a:hover{border-color:var(--pur)}
+.lc a.full{border-color:var(--grn)}
+.lc .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lc .no{font:700 13px "JetBrains Mono",monospace;color:var(--pur)}
+.lc h3{margin:0;font-size:17px}
+.lc .pb{height:8px;border-radius:4px;background:var(--card);overflow:hidden}
+.lc .pb i{display:block;height:100%;background:var(--pur)}
+.lc small{color:var(--mute);font-size:13px}
+.lc .qs{font:700 13px "JetBrains Mono",monospace;border-radius:999px;padding:1px 8px;background:var(--card);white-space:nowrap}
+.lc .qs.ok{background:var(--grn);color:#fff}
+.unit-h{margin:18px 0 8px;font-size:15px;color:var(--mute)}
+details.sub{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+details.sub summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+details.sub .form{max-width:420px}
+</style>
 </head>
 <body data-root="">
 <main class="page">
- <div class="topbar"><a href="index.html">← 차시 목록</a><span id="who" class="muted"></span></div>
  <div id="app"><p class="muted">불러오는 중…</p></div>
 </main>
 
@@ -61,33 +84,47 @@ const authView = c => {
   };
 };
 
+const back = new URLSearchParams(location.search).get('back');
+const view = new URLSearchParams(location.search).get('view');
+const last = (() => { try { return JSON.parse(localStorage.getItem('py-last') || 'null'); } catch (e) { return null; } })();
+
 const meView = async (c, u) => {
-  $('#who').textContent = u.role === 'teacher' ? '교사 계정' : '학생 계정';
-  const { data: subs } = await c.from('submissions').select('lesson,kind,activity,score,total,created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(300);
-  const { data: prog } = await c.from('lesson_progress').select('*').eq('user_id', u.id);
-  const best = {};
+  const [{ data: subs }, { data: prog }] = await Promise.all([
+    c.from('submissions').select('lesson,kind,activity,score,total,created_at').eq('user_id', u.id).order('created_at', { ascending: false }).limit(300),
+    c.from('lesson_progress').select('*').eq('user_id', u.id)
+  ]);
+  const best = {}, P = {};
   (subs || []).filter(s => s.kind === 'quiz').forEach(s => { if (!best[s.lesson] || s.score > best[s.lesson].score) best[s.lesson] = s; });
-  app.innerHTML = `<h1 style="font-size:clamp(30px,5vw,44px)">${esc(u.name || '내')} 님의 기록</h1>
-   <div class="row">${u.role === 'teacher' ? '<a class="btn" href="teacher.html">교사 화면 열기</a>' : ''}<button class="btn ghost" id="out">로그아웃</button></div>
-   <div class="grid2">
-    <div class="box">
-     <h3>확인 문제 최고 점수</h3>
-     ${Object.keys(best).length ? `<table><thead><tr><th>차시</th><th>점수</th></tr></thead><tbody>${Object.keys(best).sort().map(l => `<tr><td>${esc(l)} ${esc(title(l))}</td><td class="mono">${best[l].score} / ${best[l].total}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">아직 제출한 확인 문제가 없어요.</p>'}
-    </div>
-    <form class="box form" id="pf" style="max-width:none">
-     <h3>내 정보</h3>
+  (prog || []).forEach(g => P[g.lesson] = g);
+  const done = Object.values(best).filter(b => b.score === b.total).length;
+  const mins = Math.round((prog || []).reduce((t, g) => t + (g.seconds || 0), 0) / 60);
+  const okBack = back && back.startsWith(location.origin);
+  const backTo = okBack ? { href: back, label: last && last.href === back ? `${last.title} · ${last.slide}장` : '공부하던 곳' } : (last ? { href: last.href, label: `${last.title} · ${last.slide} / ${last.n}장` } : null);
+  const card = ([id, t, kw, f]) => {
+    const g = P[id], b = best[id];
+    const pct = g && g.slides_total ? Math.min(100, Math.round(g.slides_seen / g.slides_total * 100)) : 0;
+    const qs = b ? `<span class="qs${b.score === b.total ? ' ok' : ''}">${b.score === b.total ? '✓ ' : ''}${b.score}/${b.total}</span>` : '<span class="qs">문제 전</span>';
+    const inner = `<div class="top"><span class="no">${id}차시</span>${f ? qs : ''}</div><h3>${esc(t)}</h3>
+      <div class="pb" aria-label="슬라이드 ${pct}% 봄"><i style="width:${pct}%"></i></div>
+      <small>${g ? `슬라이드 ${g.slides_seen}/${g.slides_total || '?'} · ${Math.round(g.seconds / 60)}분` : (f ? '아직 열지 않았어요' : '준비 중')}</small>`;
+    return f ? `<a href="${esc(f)}" class="${b && b.score === b.total ? 'full' : ''}">${inner}</a>` : `<div class="off">${inner}</div>`;
+  };
+  app.innerHTML = `${backTo ? `<div class="back"><span>${okBack ? '보던 교안으로 돌아갈 수 있어요' : '이어서 공부하기'} · <strong>${esc(backTo.label)}</strong></span><a href="${esc(backTo.href)}">${okBack ? '← 공부하던 곳으로' : '이어서 공부하기 →'}</a></div>` : ''}
+   <h1 style="font-size:clamp(28px,5vw,40px);margin:0">내 진도</h1>
+   <p class="muted" style="margin:4px 0 0">${esc(u.name || '')} 님${u.student_no ? ` · ${esc(u.student_no)}` : ''}${u.role === 'teacher' ? ' · 교사 계정' : ''}</p>
+   <div class="stat"><div><b>${done}</b><small>확인 문제 만점 차시 / 18</small></div><div><b>${Object.keys(P).length}</b><small>열어 본 차시</small></div><div><b>${mins}</b><small>공부한 시간(분)</small></div></div>
+   ${COURSE.map(([un, ut, ls]) => `<h2 class="unit-h">${esc(un)} · ${esc(ut)}</h2><div class="lc">${ls.map(card).join('')}</div>`).join('')}
+   <details class="sub" id="info"${view === 'info' ? ' open' : ''}><summary>내 정보</summary>
+    <form class="form" id="pf">
      <label>이름<input id="name" value="${esc(u.name || '')}"></label>
      <label>학번<input id="sno" value="${esc(u.student_no || '')}"></label>
      <label>백준 아이디<input id="boj" value="${esc(u.boj_id || '')}" autocomplete="off"></label>
      <div class="row"><button class="btn">저장</button><span class="msg" id="pm" aria-live="polite"></span></div>
-    </form>
-   </div>
-   ${(prog || []).length ? `<h3 style="margin-top:24px">내 진도</h3><div class="scroll"><table><thead><tr><th>차시</th><th>본 슬라이드</th><th>공부한 시간</th><th>활동</th><th>열어 본 백준 문제</th></tr></thead><tbody>
-   ${prog.sort((a, b) => a.lesson.localeCompare(b.lesson)).map(g => `<tr><td>${esc(g.lesson)} ${esc(title(g.lesson))}</td><td class="mono">${g.slides_seen} / ${g.slides_total || '?'}</td><td class="mono">${Math.round(g.seconds / 60)}분</td><td class="mono">${g.actions}</td><td class="mono">${g.problems_opened}</td></tr>`).join('')}
-   </tbody></table></div>` : ''}
-   <h3 style="margin-top:24px">채점 기록</h3>
-   <div class="scroll">${(subs || []).length ? `<table><thead><tr><th>시간</th><th>차시</th><th>활동</th><th>점수</th></tr></thead><tbody>${subs.slice(0, 60).map(s => `<tr><td>${fmt(s.created_at)}</td><td>${esc(s.lesson)}</td><td>${esc(s.activity)}</td><td class="mono">${s.score} / ${s.total}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">손으로 채우기에서 채점하기를 누르면 여기에 기록돼요.</p>'}</div>`;
-  $('#out').onclick = async () => { await c.auth.signOut(); location.href = 'index.html'; };
+    </form></details>
+   <details class="sub"><summary>채점 기록 (손으로 채우기 · 확인 문제)</summary>
+    <div class="scroll">${(subs || []).length ? `<table><thead><tr><th>시간</th><th>차시</th><th>활동</th><th>점수</th></tr></thead><tbody>${subs.slice(0, 80).map(s => `<tr><td>${fmt(s.created_at)}</td><td>${esc(s.lesson)}</td><td>${esc(s.activity)}</td><td class="mono">${s.score} / ${s.total}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">손으로 채우기에서 채점하기를 누르면 여기에 기록돼요.</p>'}</div>
+   </details>`;
+  if (view === 'info') $('#info').scrollIntoView({ block: 'start' });
   $('#pf').onsubmit = async e => {
     e.preventDefault();
     const { error } = await c.from('profiles').update({ name: $('#name').value.trim(), student_no: $('#sno').value.trim(), boj_id: $('#boj').value.trim() }).eq('id', u.id);

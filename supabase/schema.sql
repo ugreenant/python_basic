@@ -113,19 +113,24 @@ language plpgsql security definer set search_path = public as $$
 declare
   r record; ok boolean; n int := 0; s int := 0;
   res jsonb := '{}'::jsonb;
+  det jsonb := '{}'::jsonb;
 begin
   if auth.uid() is null then raise exception '로그인이 필요해요'; end if;
   for r in select * from quiz_items where lesson = p_lesson order by q_no loop
     n := n + 1;
     ok := exists (select 1 from unnest(r.answers) a
                   where norm_answer(a) = norm_answer(p_answers->>(r.q_no::text)));
-    if ok then s := s + 1; end if;
+    if ok then s := s + 1;
+    else
+      det := det || jsonb_build_object(r.q_no::text, jsonb_build_object(
+               'answers', to_jsonb(r.answers), 'options', to_jsonb(r.options), 'explain', r.explain));
+    end if;
     res := res || jsonb_build_object(r.q_no::text, ok);
   end loop;
   insert into submissions (user_id, lesson, kind, activity, score, total, answers)
   values (auth.uid(), p_lesson, 'quiz', '확인 문제', s, n,
           jsonb_build_object('given', p_answers, 'result', res));
-  return jsonb_build_object('score', s, 'total', n, 'result', res);
+  return jsonb_build_object('score', s, 'total', n, 'result', res, 'detail', det);
 end $$;
 
 -- 테이블 권한 (새 Supabase 프로젝트는 자동으로 주지 않아요)

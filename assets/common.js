@@ -101,6 +101,44 @@ window.PY = (() => {
   if (lessonId !== 'x') track('open', document.title);
 
 
+  /* ---------- 차시 목록 (course.js) ----------
+     차시 페이지는 course.js를 직접 불러오지 않아서 필요할 때 불러와요. */
+  const course = window.LESSONS ? Promise.resolve(window.LESSONS) : new Promise(res => {
+    const sc = document.createElement('script');
+    sc.src = `${root}assets/course.js`;
+    sc.onload = () => res(window.LESSONS || []);
+    sc.onerror = () => res([]);
+    document.head.appendChild(sc);
+  });
+  const lessonUrl = f => `${root}${f}`;
+
+  /* ---------- 위쪽 고정 메뉴 ----------
+     왼쪽: 차시 목록 · 가운데: 지금 보는 차시 · 오른쪽: 로그인 또는 이름 메뉴(내 진도 · 내 정보 · 로그아웃)
+     메뉴로 내 정보에 가도 back= 주소로 공부하던 곳에 돌아올 수 있어요. */
+  const here = lessonId !== 'x' ? document.title.replace(/^(\d+)차시\s*/, (m, n) => `${pad(n)}차시 · `) : '';
+  document.body.insertAdjacentHTML('afterbegin',
+    `<header class="site" id="site"><a class="brand" href="${root}index.html" title="차시 목록">☰ <span>차시 목록</span></a>
+      <span class="here">${esc(here)}</span><div class="who" id="who"></div></header>`);
+  const backQ = lessonId !== 'x' ? `back=${encodeURIComponent(location.href.split('#')[0])}` : (new URLSearchParams(location.search).get('back') ? `back=${encodeURIComponent(new URLSearchParams(location.search).get('back'))}` : '');
+  const acctUrl = view => `${root}login.html?${[view ? `view=${view}` : '', backQ].filter(Boolean).join('&')}`;
+  db.then(c => { if (c && !$('#who').innerHTML) $('#who').innerHTML = `<a class="login" href="${esc(loginUrl())}">로그인</a>`; });
+  me.then(u => {
+    if (!u) return;
+    const w = $('#who');
+    w.innerHTML = `<button class="me" aria-haspopup="true" aria-expanded="false"><span class="av">${esc((u.name || '나').slice(0, 1))}</span><span>${esc(u.name || '내 계정')}</span> ▾</button>
+      <div class="menu" hidden role="menu"><small>${u.role === 'teacher' ? '교사 계정' : '학생 계정'}</small>
+       <a role="menuitem" href="${esc(acctUrl(''))}">내 진도</a>
+       <a role="menuitem" href="${esc(acctUrl('info'))}">내 정보</a>
+       ${u.role === 'teacher' ? `<a role="menuitem" href="${root}teacher.html">교사 화면</a>` : ''}
+       <button role="menuitem" data-out>로그아웃</button></div>`;
+    const b = $('.me', w), m = $('.menu', w);
+    const show = on => { m.hidden = !on; b.setAttribute('aria-expanded', on); };
+    b.onclick = e => { e.stopPropagation(); show(m.hidden); };
+    document.addEventListener('click', e => { if (!w.contains(e.target)) show(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
+    $('[data-out]', m).onclick = async () => { const c = await db; await c.auth.signOut(); location.href = `${root}index.html`; };
+  });
+
   /* ---------- 슬라이드 덱 ---------- */
   const deck = $('#deck');
   const slides = $$('.slide');
@@ -110,14 +148,10 @@ window.PY = (() => {
     document.body.insertAdjacentHTML('beforeend',
       `<div class="bar" id="bar"></div>
        <nav class="nav" aria-label="슬라이드 이동">
-        <a class="home" href="${root}index.html">차시 목록</a>
         <button id="prev" aria-label="이전 슬라이드">←</button>
         <span class="cnt" id="cnt">01 / ${pad(N)}</span>
         <button id="next" aria-label="다음 슬라이드">→</button>
-        <a class="acct" id="acct" href="${root}login.html" hidden></a>
        </nav>`);
-    db.then(c => { if (!c) return; const a = $('#acct'); a.hidden = false; a.href = loginUrl(); a.textContent = '로그인'; });
-    me.then(u => { if (!u) return; const a = $('#acct'); a.href = `${root}login.html`; a.textContent = `${u.name || '내 기록'}${u.role === 'teacher' ? ' · 교사' : ''}`; });
     const key = `py${lessonId}-slide`;
     const go = i => { i = Math.max(0, Math.min(N - 1, i)); slides[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); };
     const jump = i => { deck.style.scrollBehavior = 'auto'; deck.scrollLeft = i * deck.clientWidth; deck.style.scrollBehavior = ''; };
@@ -126,7 +160,10 @@ window.PY = (() => {
       cur = Math.round(deck.scrollLeft / deck.clientWidth);
       $('#cnt').textContent = `${pad(cur + 1)} / ${pad(N)}`;
       $('#bar').style.width = ((cur + 1) / N * 100) + '%';
-      try { localStorage.setItem(key, cur); } catch (e) {}
+      try {
+        localStorage.setItem(key, cur);
+        localStorage.setItem('py-last', JSON.stringify({ id: lessonId, title: here, slide: cur + 1, n: N, href: location.href.split('#')[0] }));
+      } catch (e) {}
       if (cur !== seen) {
         seen = cur; clearTimeout(seenT);
         const i = cur;
@@ -180,9 +217,12 @@ window.PY = (() => {
   $$('.stepper').forEach(box => {
     const st = $$('.step', box); let k = 0;
     box.insertAdjacentHTML('beforeend', `<div class="row"><button class="btn ghost" data-act="reset">⟲ 처음부터</button><button class="btn" data-act="next">다음</button><span class="badge" data-act="cnt"></span></div>`);
+    const nb = $('[data-act=next]', box);
     const draw = () => {
       st.forEach((s, i) => { s.classList.toggle('on', i < k); s.classList.toggle('cur', i === k - 1); });
       $('[data-act=cnt]', box).textContent = `Step ${k} / ${st.length}`;
+      const end = k >= st.length;
+      nb.textContent = end ? '완료 ✓' : '다음'; nb.disabled = end; nb.classList.toggle('step-done', end);
     };
     $('[data-act=next]', box).onclick = () => { if (k < st.length) k++; draw(); track('step', label(box), { k, n: st.length }); };
     $('[data-act=reset]', box).onclick = () => { k = 0; draw(); };
@@ -210,7 +250,7 @@ window.PY = (() => {
 
   /* ---------- 실행 따라가기 ----------
      cfg.code  : 코드 줄 배열
-     cfg.input : 표준 입력 글자 (없으면 칸을 숨김)
+     cfg.input : 표준 입력 글자 (없으면 칸을 숨김)  ·  출력은 '실행 결과' 칸에 쌓여요
      cfg.steps : [[실행할 줄 번호(0부터), 변수 글자 또는 null(그대로), 출력에 덧붙일 글자 또는 null], ...]
                  생략하면 한 줄씩 차례로 실행하고 변수·출력 칸은 비워 둬요. */
   const runner = (box, cfg) => {
@@ -221,7 +261,7 @@ window.PY = (() => {
         <div class="panel">
          ${cfg.input != null ? `<div class="box"><h3>표준 입력</h3><div class="out">${esc(cfg.input)}</div></div>` : ''}
          <div class="box"><h3>변수</h3><div class="out" data-r="vars"></div></div>
-         <div class="box"><h3>표준 출력</h3><div class="out" data-r="out"></div></div>
+         <div class="box"><h3>실행 결과</h3><div class="out" data-r="out"></div></div>
         </div></div>
       <div class="row"><button class="btn ghost" data-r="reset">⟲ 처음부터</button><button class="btn" data-r="next">다음 줄 실행</button><button class="btn ghost" data-r="auto">▶ 자동 재생</button><span class="badge" data-r="cnt"></span></div>`;
     const ls = $$('.lines div', root), q = s => $(`[data-r=${s}]`, root);
@@ -299,7 +339,22 @@ window.PY = (() => {
         ${u?.role === 'teacher' ? '<button class="btn ghost" data-q="reveal">정답 보기 (교사)</button>' : ''}</div>
       ${Q.map(({ q_no, question, options }) => `<div class="q" data-no="${q_no}"><p>${q_no}. ${esc(question)}</p>${options
         ? `<div class="opts">${options.map((t, j) => `<button class="opt mono" aria-pressed="false" data-v="${j + 1}">${options.length > 2 ? '①②③④⑤'[j] + ' ' : ''}${esc(t)}</button>`).join('')}</div>`
-        : `<input class="fill w12" aria-label="${q_no}번 답">`}<div class="ans"></div></div>`).join('')}`;
+        : `<input class="fill w12" aria-label="${q_no}번 답">`}<div class="ans"></div></div>`).join('')}
+      <div data-q="done"></div>`;
+    /* 다음 차시 안내 */
+    const L = await course;
+    const at = L.findIndex(l => l[0] === lessonId);
+    const nx = L.slice(at + 1).find(l => l[3]);
+    const nextHtml = nx ? `<a class="btn" href="${esc(lessonUrl(nx[3]))}">다음 차시: ${esc(nx[0])} ${esc(nx[1])} →</a>` : '';
+    const doneBox = $('[data-q=done]', root);
+    if (!u) doneBox.innerHTML = nextHtml ? `<div class="nextlink">${nextHtml}</div>` : '';
+    const showDone = (score, total) => {
+      const all = score === total;
+      doneBox.innerHTML = `<div class="done${all ? '' : ' part'}">
+        <h3>${all ? `🎉 ${esc(here || '이 차시')} 완료!` : `${score} / ${total} 맞았어요`}</h3>
+        <p style="margin:0">${all ? '확인 문제를 모두 맞혔어요. 다음 차시로 넘어가도 좋아요.' : '틀린 문제 아래의 정답과 해설을 읽고, 고쳐서 다시 제출해 보세요. 제출 기록은 모두 남고 가장 높은 점수가 성적이 돼요.'}</p>
+        <div class="row">${nextHtml || '<strong>18차시 전체 과정을 마쳤어요. 수고 많았어요!</strong>'}<a class="btn ghost" href="${esc(acctUrl(''))}">내 진도 보기</a></div></div>`;
+    };
     $$('.opt', root).forEach(b => b.onclick = () => {
       $$('.opt', b.parentElement).forEach(x => x.setAttribute('aria-pressed', 'false'));
       b.setAttribute('aria-pressed', 'true');
@@ -316,9 +371,19 @@ window.PY = (() => {
       const { data, error } = await c.rpc('submit_quiz', { p_lesson: lessonId, p_answers: ans });
       sub.disabled = false;
       if (error) { st.textContent = '제출하지 못했어요. 다시 눌러 보세요.'; return; }
-      $$('.q', root).forEach(q => { const ok = !!data.result[q.dataset.no]; q.classList.toggle('ok', ok); q.classList.toggle('no', !ok); });
+      $$('.q', root).forEach(q => {
+        const no = q.dataset.no, ok = !!data.result[no], a = $('.ans', q), d = data.detail?.[no];
+        q.classList.toggle('ok', ok); q.classList.toggle('no', !ok);
+        a.className = 'ans'; a.innerHTML = '';
+        if (!ok && d) {
+          const shown = d.options ? d.answers.map(x => (d.options.length > 2 ? '①②③④⑤'[x - 1] + ' ' : '') + d.options[x - 1]).join(', ') : d.answers[0];
+          a.innerHTML = `<b>정답:</b> ${esc(shown)}${d.explain ? `<br>${esc(d.explain)}` : ''}`;
+          a.className = 'ans why';
+        }
+      });
+      showDone(data.score, data.total);
       track('quiz', '확인 문제', { score: data.score, total: data.total, answers: ans });
-      st.textContent = `${data.score} / ${data.total} 맞음 · 기록됨${data.score < data.total ? ' · 주황 문제를 고쳐 다시 제출할 수 있어요' : ''}`;
+      st.textContent = `${data.score} / ${data.total} 맞음 · 기록됨${data.score < data.total ? ' · 틀린 문제의 해설을 보고 다시 제출할 수 있어요' : ''}`;
     };
     const rv = $('[data-q=reveal]', root);
     if (rv) rv.onclick = async () => {
@@ -342,5 +407,5 @@ window.PY = (() => {
   };
   setTimeout(keepFills, 0);
 
-  return { $, $$, esc, db, me, root, loginUrl, track, chips, runner, bits, problems, quiz };
+  return { $, $$, esc, db, me, root, loginUrl, acctUrl, course, track, chips, runner, bits, problems, quiz };
 })();

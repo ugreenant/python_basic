@@ -1,4 +1,4 @@
--- 11 ~ 18차시 확인 문제 (한 번에 실행하면 돼요. 여러 번 실행해도 같은 결과예요)
+-- 11 ~ 18차시 확인 문제 + 1차시 5번 문제 고침 + 틀린 문제 해설 보여 주기 (한 번에 실행하면 돼요. 여러 번 실행해도 같은 결과예요)
 insert into public.quiz_items (lesson, q_no, question, options, answers, explain) values
 ('11', 1, '"Python"[1:4]의 결과는? (따옴표 없이)', null, array['yth'], '1, 2, 3번 글자 · 4번은 끝이라 빠져요.'),
 ('11', 2, '"abcdef"[::-1]의 결과는? (따옴표 없이)', null, array['fedcba'], '간격 -1은 거꾸로 읽어요.'),
@@ -51,3 +51,36 @@ insert into public.quiz_items (lesson, q_no, question, options, answers, explain
 on conflict (lesson, q_no) do update set
   question = excluded.question, options = excluded.options,
   answers = excluded.answers, explain = excluded.explain;
+
+-- 1차시 5번: 빈칸 위치를 문제에 보이게 고쳐요
+update public.quiz_items
+   set question = '화면에 C:\data 를 출력하려면 print("C:___data")의 ___ 자리에 무엇을 써야 할까?'
+ where lesson = '01' and q_no = 5;
+
+-- 확인 문제를 제출하면 틀린 문제의 정답과 해설을 함께 돌려줘요
+create or replace function public.submit_quiz(p_lesson text, p_answers jsonb)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  r record; ok boolean; n int := 0; s int := 0;
+  res jsonb := '{}'::jsonb;
+  det jsonb := '{}'::jsonb;
+begin
+  if auth.uid() is null then raise exception '로그인이 필요해요'; end if;
+  for r in select * from quiz_items where lesson = p_lesson order by q_no loop
+    n := n + 1;
+    ok := exists (select 1 from unnest(r.answers) a
+                  where norm_answer(a) = norm_answer(p_answers->>(r.q_no::text)));
+    if ok then s := s + 1;
+    else
+      det := det || jsonb_build_object(r.q_no::text, jsonb_build_object(
+               'answers', to_jsonb(r.answers), 'options', to_jsonb(r.options), 'explain', r.explain));
+    end if;
+    res := res || jsonb_build_object(r.q_no::text, ok);
+  end loop;
+  insert into submissions (user_id, lesson, kind, activity, score, total, answers)
+  values (auth.uid(), p_lesson, 'quiz', '확인 문제', s, n,
+          jsonb_build_object('given', p_answers, 'result', res));
+  return jsonb_build_object('score', s, 'total', n, 'result', res, 'detail', det);
+end $$;
+grant execute on function public.submit_quiz(text, jsonb) to authenticated;

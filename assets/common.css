@@ -21,7 +21,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- 슬라이드 덱 ---------- */
-.deck{display:flex;height:calc(100dvh - 60px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck{display:flex;height:calc(100dvh - 112px);margin-top:52px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(20px,4vw,48px) clamp(16px,5vw,64px) 40px}
 .in{max-width:1080px;margin:0 auto}
@@ -173,3 +173,36 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .topbar a{color:var(--pur);font-weight:700;text-decoration:none}
 .mx td,.mx th{text-align:center;white-space:nowrap}.mx td:first-child,.mx th:first-child{text-align:left}
 .mx .hi{color:var(--grn);font-weight:700}.mx .lo{color:var(--org);font-weight:700}
+
+/* ---------- 위쪽 고정 메뉴 (모든 페이지) ---------- */
+.site{position:sticky;top:0;z-index:30;height:52px;display:flex;align-items:center;gap:12px;padding:0 clamp(10px,3vw,24px);background:var(--bg);border-bottom:1px solid var(--line)}
+body.lesson .site{position:fixed;left:0;right:0}
+.site .brand{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:10px;color:var(--pur);font-weight:800;text-decoration:none;white-space:nowrap}
+.site .brand:hover{background:var(--card)}
+.site .here{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.site .who{position:relative;display:flex;align-items:center;gap:8px;margin-left:auto}
+.site .who a.login{min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:10px;background:var(--pur);color:#fff;font-weight:700;text-decoration:none}
+.site .me{min-height:40px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:700 15px inherit;font-family:inherit;color:var(--ink);cursor:pointer;max-width:42vw}
+.site .me span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.site .me .av{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pur);color:#fff;display:grid;place-items:center;font-size:13px}
+.site .menu{position:absolute;right:0;top:48px;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.15);padding:6px;display:grid}
+.site .menu[hidden]{display:none}
+.site .menu a,.site .menu button{display:block;text-align:left;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font:600 15px inherit;font-family:inherit;background:none;border:0;cursor:pointer}
+.site .menu a:hover,.site .menu button:hover{background:var(--card)}
+.site .menu small{display:block;color:var(--mute);font-weight:500;padding:4px 12px 6px;font-size:13px}
+@media(max-width:600px){.site .brand span{display:none}.site .here{font-size:14px}}
+.topbar{display:none}
+
+/* 실행 결과 표시 */
+pre.term::before{content:"실행 결과";display:block;font:700 13px "Noto Sans KR",system-ui,sans-serif;color:#b9b4d9;margin-bottom:6px}
+.step-done{background:var(--grn)!important;border-color:var(--grn)!important;color:#fff!important}
+
+/* 확인 문제 해설과 완료 */
+.q .ans.why{display:block;color:var(--ink);font-weight:500;background:var(--hl);border-left:4px solid var(--org);border-radius:8px;padding:8px 12px}
+.q .ans.why b{color:var(--org)}
+.done{margin-top:18px;border-radius:16px;padding:18px 20px;background:color-mix(in srgb,var(--grn) 12%,var(--bg));border:2px solid var(--grn);display:grid;gap:10px}
+.done.part{background:var(--card);border-color:var(--line)}
+.done h3{margin:0}
+.done .row{margin:0}
+.nextlink{display:flex;justify-content:flex-end;margin-top:14px}
+pre.term.bare::before{display:none}

@@ -67,13 +67,14 @@ document.getElementById('units').innerHTML = COURSE.map(([u,t,ls]) => `<section 
     : `<div class="card"><span class="no">${n}차시</span><h3>${e(title)}</h3><p>${e(kw)}</p><span class="st">준비 중</span></div>`).join('')
 }</div></section>`).join('');
 
-/* DB가 연결되어 있으면 로그인 · 교사 화면 링크를 보여 줘요 */
+/* 공부하던 차시가 있으면 '이어서 공부하기'를 보여 줘요 (로그인 · 내 진도는 위쪽 메뉴에 있어요) */
 const acct = document.getElementById('acct');
-PY.db.then(c => { if (c) { acct.hidden = false; } });
-PY.me.then(u => {
-  if (!u) return;
-  acct.innerHTML = `<a href="login.html">${e(u.name || '내 기록')} 님의 기록</a>${u.role === 'teacher' ? ' <a href="teacher.html">교사 화면</a>' : ''}`;
-});
+try {
+  const last = JSON.parse(localStorage.getItem('py-last') || 'null');
+  if (last && last.href) { acct.innerHTML = `<a href="${e(last.href)}">이어서 공부하기 · ${e(last.title)} ${last.slide}/${last.n}장 →</a>`; acct.hidden = false; }
+} catch (err) {}
+PY.me.then(u => { if (u) { acct.insertAdjacentHTML('beforeend', `<a href="login.html">내 진도 보기</a>`); acct.hidden = false; } });
+PY.db.then(c => { if (c && acct.hidden) { acct.innerHTML = '<a href="login.html">로그인 · 가입</a>'; acct.hidden = false; } });
 }
 </script>
 </body>
